@@ -83,6 +83,14 @@ Página independente (HTML, CSS e JS puros, sem build), copiada como está para 
 
 `src/lib/medicao.ts` envia eventos para `window.dataLayer` somente se uma ferramenta de análise for instalada: clique no CTA principal, abertura de amostra, início de checkout, abertura de contato, abertura do WhatsApp e escolha de objetivo na bio.
 
+## 9. Propostas personalizadas: `public/propostas/<cliente>/`
+
+Cada orçamento é uma página independente (HTML, CSS e JS puros, sem build), publicada em `moveagencia.com.br/propostas/<cliente>/`. Tem `noindex`: só abre quem recebe o link.
+
+- Todo o texto fica no bloco JSON `<script id="proposta">` no fim do `index.html`. Para um novo orçamento, copie a pasta de uma proposta, troque o JSON e as fotos em `img/` (JPG sem texto por cima, na maior resolução disponível).
+- A proposta sempre mostra o valor personalizado. O site oficial não mostra preço de serviço.
+- Ordem das seções: capa, leitura do posicionamento (observado e hipótese), caminho, entregas, etapas, quem faz o quê, investimento e pitch da Gestão.
+
 ## Antes de publicar
 
 - [ ] Checkout da Black e regular, WhatsApp, Instagram, privacidade e termos preenchidos
