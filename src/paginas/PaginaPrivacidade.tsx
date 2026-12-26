@@ -2,7 +2,7 @@ import { href } from "../lib/rotas";
 import { Bloco, CanaisDeContato, PaginaLegal } from "../componentes/Legal";
 
 /** Data da última revisão do texto. Mude junto com qualquer alteração abaixo. */
-const ATUALIZADA_EM = "25/11/2026";
+const ATUALIZADA_EM = "26/12/2026";
 
 export function PaginaPrivacidade() {
   return (
@@ -23,7 +23,7 @@ export function PaginaPrivacidade() {
         <p>Os sites da Move não pedem cadastro e não têm formulário de dados pessoais.</p>
         <p>
           Para saber de onde veio a sua visita (por exemplo, do link da bio no Instagram), o seu navegador guarda essa origem apenas no seu aparelho, durante
-          a visita, e a leva junto até a conversa ou a página de pagamento. A Move não recebe essa informação sem que você clique em um contato.
+          a visita, e a leva junto até a conversa. A Move não recebe essa informação sem que você clique em um contato.
         </p>
         <p>Hoje, os sites não usam ferramentas de análise de terceiros nem cookies de publicidade. Se isso mudar, esta página será atualizada antes.</p>
       </Bloco>
@@ -38,7 +38,7 @@ export function PaginaPrivacidade() {
 
       <Bloco titulo="Ao contratar">
         <p>
-          O pagamento é feito na plataforma de checkout indicada na página de cada serviço, que segue a própria política de privacidade. A Move recebe apenas
+          A contratação e a forma de pagamento são combinadas direto com a Move. O meio de pagamento escolhido segue a própria política de privacidade, e a Move recebe apenas
           os dados necessários para identificar a compra, emitir os documentos fiscais e começar o atendimento.
         </p>
         <p>Durante o trabalho, as informações, os materiais e os acessos que você compartilha são usados somente para executar o serviço contratado.</p>

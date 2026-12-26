@@ -1,32 +1,32 @@
-import { oferta } from "../../config/oferta";
-import { comOrigem } from "../../lib/rotas";
 import { registrar } from "../../lib/medicao";
-import { BotaoLink, classeBotao } from "../../componentes/Botao";
-import { Pendente } from "../../componentes/Selo";
+import { Botao, BotaoLink } from "../../componentes/Botao";
+import { abrirContato, linkWhatsApp } from "../../componentes/Contato";
 
-const ROTULO = "Contratar meu Planejamento";
+const ROTULO = "Contratar pelo WhatsApp";
 
-/** Botão de contratação. Sem link configurado, mostra a pendência e nunca um link falso. */
+/** Botão de contratação: a venda acontece na conversa do WhatsApp, com a mensagem já pronta. */
 export function Contratar({ claro = false, centro = false }: { claro?: boolean; centro?: boolean }) {
   const variante = claro ? "claro" : "primario";
-  const alinhar = centro ? "items-center" : "items-start";
-  const { checkout, preco } = oferta.regular;
+  const alinhar = centro ? "self-center" : "self-start";
+  const whats = linkWhatsApp("contratar");
 
-  if (checkout) {
+  if (whats) {
     return (
-      <div className={`flex flex-col gap-4 ${alinhar}`}>
-        <BotaoLink variante={variante} href={comOrigem(checkout)} onClick={() => registrar("inicio_checkout", { preco: String(preco) })}>
-          {ROTULO}
-        </BotaoLink>
-      </div>
+      <BotaoLink
+        variante={variante}
+        className={alinhar}
+        href={whats}
+        target="_blank"
+        rel="noopener"
+        onClick={() => registrar("abrir_whatsapp", { pagina: "planejamento", servico: "contratar" })}
+      >
+        {ROTULO}
+      </BotaoLink>
     );
   }
   return (
-    <div className={`flex flex-col gap-3 ${alinhar}`}>
-      <span aria-disabled="true" className={classeBotao(variante, "cursor-not-allowed opacity-45")}>
-        {ROTULO}
-      </span>
-      <Pendente>Checkout ainda não informado. Preencha em src/config/oferta.ts.</Pendente>
-    </div>
+    <Botao variante={variante} className={alinhar} onClick={() => abrirContato("contratar")}>
+      {ROTULO}
+    </Botao>
   );
 }

@@ -1,11 +1,9 @@
 /**
  * OFERTA DO PLANEJAMENTO ESTRATÉGICO MOVE
  * ---------------------------------------
- * Preço, checkout e escopo ficam aqui.
+ * Preço e escopo ficam aqui. A venda acontece no WhatsApp (contatos em site.ts).
  * As três páginas (site, /planejamento e /links) leem deste arquivo.
  *
- * Links: deixe `null` enquanto não houver link real. A página mostra
- * "configuração pendente" e nunca cria um link falso.
  * Instruções completas: COMO-ATUALIZAR.md na raiz do projeto.
  */
 
@@ -14,11 +12,9 @@ export const oferta = {
 
   regular: {
     preco: 1800,
-    /** Link do produto na plataforma de checkout (Eduzz). */
-    checkout: "https://chk.eduzz.com/1W32745Q92" as string | null,
   },
 
-  pagamento: "Pix ou cartão. Condições de parcelamento apresentadas no checkout.",
+  pagamento: "A forma de pagamento é combinada com você no WhatsApp.",
 
   /** Entrega (ficha da oferta, 24/11/2026). */
   entrega: [

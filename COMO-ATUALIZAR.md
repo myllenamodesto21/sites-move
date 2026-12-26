@@ -21,11 +21,12 @@ npm run build:previa   # prévia com caminhos relativos, em dist-previa/
 
 ## 1. Oferta e preço: `src/config/oferta.ts`
 
-- `regular.preco` e `regular.checkout`: preço e link do checkout.
+- `regular.preco`: preço mostrado na página.
+- `pagamento`: frase sobre a forma de pagamento.
 - `equipe.texto`: texto do bloco da equipe.
 - `entrega`, `papelMove`, `papelCliente`, `prazo`: escopo exibido na página.
 
-Sem link de checkout, o botão aparece desativado com o aviso "Configuração pendente". Nenhum link falso é criado.
+Não há checkout no site: os botões de contratar abrem o WhatsApp com a mensagem `contratar`, de `mensagensWhatsApp` em `src/config/site.ts`.
 
 ## 2. Contatos e serviços: `src/config/site.ts`
 
@@ -52,7 +53,7 @@ Cada espaço tem um código (A01 foto da Andreza, A13 apresentação, A14 equipe
 
 ## 6. Origem do visitante
 
-Parâmetros `utm_*`, `fbclid`, `gclid`, `ref` e `origem` são preservados entre bio, site e oferta (e guardados na visita), seguem para o checkout e entram na mensagem do WhatsApp como "(origem: ...)".
+Parâmetros `utm_*`, `fbclid`, `gclid`, `ref` e `origem` são preservados entre bio, site e oferta (e guardados na visita) e entram na mensagem do WhatsApp como "(origem: ...)".
 
 ## 7. Sites, catálogos e apps sob medida: `public/sob-medida/`
 
@@ -65,7 +66,7 @@ Página independente (HTML, CSS e JS puros, sem build), copiada como está para 
 
 ## 8. Eventos de conversão
 
-`src/lib/medicao.ts` envia eventos para `window.dataLayer` somente se uma ferramenta de análise for instalada: clique no CTA principal, abertura de amostra, início de checkout, abertura de contato, abertura do WhatsApp e escolha de objetivo na bio.
+`src/lib/medicao.ts` envia eventos para `window.dataLayer` somente se uma ferramenta de análise for instalada: clique no CTA principal, abertura de amostra, abertura de contato, abertura do WhatsApp e escolha de objetivo na bio.
 
 ## 9. Propostas personalizadas: `public/propostas/<cliente>/`
 
@@ -77,11 +78,10 @@ Cada orçamento é uma página independente (HTML, CSS e JS puros, sem build), p
 
 ## Antes de publicar
 
-- [ ] Checkout, WhatsApp, Instagram, privacidade e termos preenchidos
+- [ ] WhatsApp, Instagram, privacidade e termos preenchidos
 - [ ] Autorização da Andreza e imagens reais nos espaços reservados
 - [ ] Texto da equipe revisado
 - [ ] Descrições dos quatro pilares do Método Move validadas (`PILARES` em `PaginaInicio.tsx`)
-- [ ] Testes de compra aprovada, pendente e recusada no checkout, sem compra real
 
 ## Direção de arte e movimento
 
@@ -91,4 +91,4 @@ Cada orçamento é uma página independente (HTML, CSS e JS puros, sem build), p
 
 ## Publicação
 
-O repositório `myllenamodesto21/sites-move` está ligado à Vercel: cada envio para a `main` publica o site. A Vercel roda `npm run build` e serve a pasta `dist`. Checkout na Eduzz. Testes de navegação em `testes/fluxos.cjs` (rodam sobre o build de prévia servido em http://localhost:8765/a/b/site/).
+O repositório `myllenamodesto21/sites-move` está ligado à Vercel: cada envio para a `main` publica o site. A Vercel roda `npm run build` e serve a pasta `dist`. Testes de navegação em `testes/fluxos.cjs` (rodam sobre o build de prévia servido em http://localhost:8765/a/b/site/).

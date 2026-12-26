@@ -4,7 +4,7 @@ const ok=(c,m)=>{console.log((c?'OK   ':'FALHA')+' '+m); if(!c) process.exitCode
 (async()=>{
   const b=await chromium.launch();
   const nova=async(w=390,opts={})=>{const p=await b.newPage({viewport:{width:w,height:800},...opts});p.on('pageerror',e=>ok(false,'erro JS: '+e.message));return p;};
-  // 1. Instagram -> bio -> oferta -> checkout/contato
+  // 1. Instagram -> bio -> oferta -> contato
   let p=await nova();
   await p.goto(B+'links/index.html?utm_source=instagram&utm_medium=bio');
   await p.click('text=Conhecer o Planejamento');
@@ -15,8 +15,8 @@ const ok=(c,m)=>{console.log((c?'OK   ':'FALHA')+' '+m); if(!c) process.exitCode
   ok(p.url().endsWith('#entregaveis'),'CTA inicial leva à demonstração');
   const dy=await p.evaluate(()=>[document.getElementById('entregaveis').offsetTop,document.getElementById('investimento').offsetTop]);
   ok(dy[0]<dy[1],'demonstração fica acima do preço');
-  ok((await p.getAttribute('#investimento a:has-text("Contratar meu Planejamento")','href')).startsWith('https://chk.eduzz.com/1W32745Q92')&&(await p.getAttribute('#investimento a:has-text("Contratar meu Planejamento")','href')).includes('utm_source=instagram'),'checkout da Eduzz com origem');
-  ok(await p.locator('text=Configuração pendente').count()===0,'sem pendência de checkout');
+  const venda=await p.locator('a:has-text("Contratar pelo WhatsApp")').evaluateAll(as=>as.map(a=>decodeURIComponent(a.href)));
+  ok(venda.length===2&&venda.every(h=>h.startsWith('https://wa.me/559284135839')&&h.includes('Quero contratar o Planejamento')&&h.includes('origem: instagram')),'botões de contratar abrem o WhatsApp com origem');
   await p.click('#investimento >> text=Tem uma dúvida sobre a entrega');
   ok(await p.isVisible('dialog[open] >> text=Tenho uma dúvida sobre o Planejamento'),'contato do Planejamento com mensagem contextual');
   await p.keyboard.press('Escape');
@@ -61,6 +61,7 @@ const ok=(c,m)=>{console.log((c?'OK   ':'FALHA')+' '+m); if(!c) process.exitCode
   for (const pg of ['index.html','planejamento/index.html','links/index.html','metodo/index.html','jornada/index.html','termos/index.html']) for (const data of ['2026-11-28T12:00:00-03:00',null]){
     p=await nova(); if(data) await p.clock.setFixedTime(new Date(data)); await p.goto(B+pg+'?estado=ativa');
     const txt=(await p.title()+' '+await p.evaluate(()=>document.body.textContent)).replace(/\u00a0/g,' ');
+    ok(!(await p.content()).includes('eduzz')&&!/checkout/i.test(txt),`${pg} sem checkout`);
     ok(!/black|cupom|R\$ 1\.000|103,42/i.test(txt),`${pg} sem campanha (${data??'hoje'})`);
     if(pg.startsWith('planejamento')) ok(txt.includes('R$ 1.800'),'planejamento com R$ 1.800');
     await p.close();
