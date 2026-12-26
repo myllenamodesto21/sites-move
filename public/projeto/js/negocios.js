@@ -10,9 +10,12 @@
 
 const CONTATO = { whatsapp: "559284135839", exibicao: "+55 92 8413-5839" };
 
+/* Quanto um projeto como este vai custar. Aparece só para quem recebe o projeto sem custo (semCusto: true). */
+const VALOR = "R$ 1.500";
+
 const NEGOCIOS = {
   /* Versão geral: a primeira pergunta descobre o tipo do negócio. */
-  geral: { tipo: "", chamada: "", nome: "", projeto: "seu site", semCusto: true },
+  geral: { tipo: "", chamada: "", nome: "", projeto: "o seu site", semCusto: false },
 
   leticia: {
     tipo: "saude",
@@ -154,7 +157,7 @@ const GERAL = {
       op: ["Logo", "Fotos profissionais", "Fotos boas de celular", "Vídeos", "Textos", "Depoimentos", "Domínio (o endereço do site)", "Ainda não tenho nada disso"] }
   ],
   combinado: [
-    { id: "feedback", f: "uma", obrig: true, r: "Feedback inicial", t: "Quando o site ficar pronto, você nos conta o que achou?", d: "É o nosso pedido em retorno pelo projeto. Pode ser curto, só precisa ser sincero.", dPago: "Pode ser curto, só precisa ser sincero.",
+    { id: "feedback", f: "uma", obrig: true, r: "Feedback inicial", t: "Quando o site ficar pronto, você nos conta o que achou?", d: "É assim que você retribui o projeto. Conte o que achou do resultado e do processo, com sinceridade.", dPago: "Pode ser curto, só precisa ser sincero.",
       op: ["Combinado, conto por escrito", "Combinado, prefiro gravar um áudio ou vídeo", "Quero conversar sobre isso antes"] },
     { id: "portfolio", f: "uma", obrig: true, r: "Portfólio", t: "Podemos mostrar o seu projeto no portfólio da Move?", d: "Mostraríamos o site, o nome do negócio e o que você contar no feedback.",
       op: ["Podem mostrar", "Podem, mas quero ver antes", "Quero conversar sobre isso antes"] },

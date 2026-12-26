@@ -330,22 +330,39 @@ const Briefing = (() => {
       fase = "combinado";
       const g = negocio.semCusto;
       tela.append(
-        titulo(g ? "O projeto é por nossa conta. Em retorno, queremos ouvir você." : "Antes de começar, veja como vai funcionar.", "grande"),
-        el("p", "apoio", g ? "A Move está montando o portfólio de sites e apps com negócios de verdade, e queremos que o seu faça parte. Você não paga pela criação." : "Suas respostas guiam o projeto inteiro, dos textos ao visual.")
+        titulo(g ? "Este projeto é um presente da Move para o seu negócio." : "Antes de começar, veja como vai funcionar.", "grande"),
+        el("p", "apoio", g ? "Escolhemos poucos negócios para abrir o nosso portfólio de sites, e o seu é um deles. Você recebe o projeto completo, com a mesma dedicação de um projeto pago." : "Suas respostas guiam o projeto inteiro, dos textos ao visual.")
       );
+      if (g) {
+        const valor = el("dl", "valor");
+        [["Projetos como este vão custar", `a partir de ${VALOR}`], ["Para você, desta vez", "sem custo"]].forEach(([k, v]) => {
+          const d = el("div");
+          d.append(el("dt", "", k), el("dd", "", v));
+          valor.append(d);
+        });
+        tela.append(valor);
+      }
       const lista = el("ol", "acordo");
-      [
-        ["Agora", "Você conta sobre o negócio", "Do posicionamento ao visual. Nas perguntas maiores, dá para responder por áudio."],
-        ["Depois", "A Move cria o site", "Estratégia, textos e visual saem do que você contar aqui."],
-        ["Com o site pronto", "Você dá um feedback inicial", "O que gostou, o que mudaria e como foi o processo. Com sinceridade."],
-        ["Meses depois", "Você conta o que mudou, se quiser", "Vamos adorar saber o efeito do site a longo prazo."]
-      ].forEach(([quando, nome, nota]) => {
+      const trabalho = [
+        ["Estratégia", "Estudamos o seu negócio", "Quem compra, o que faz desistir e o lugar que a sua marca pode ocupar."],
+        ["Textos", "Escrevemos cada página", "Com a sua voz e as dúvidas reais de quem procura você. Nada de texto pronto."],
+        ["Visual", "Desenhamos para a sua marca", "Cores, letras, imagens e movimento pensados para o seu negócio, sem modelo pronto."],
+        ["Construção", "Montamos, testamos e entregamos", "Conferimos cada botão no celular e no computador antes de o site ir ao ar."]
+      ];
+      trabalho.forEach(([etapa, nome, nota]) => {
         const li = el("li");
-        li.append(el("span", "", quando), el("b", "", nome), el("p", "", nota));
+        li.append(el("span", "", etapa), el("b", "", nome), el("p", "", nota));
         lista.append(li);
       });
+      tela.append(el("h2", "subtitulo", g ? "O que existe por trás do seu site" : "O que a Move faz"), lista);
+      if (g) {
+        tela.append(
+          el("h2", "subtitulo", "O que pedimos em retorno"),
+          el("p", "apoio", "Respostas caprichadas agora, porque o site nasce delas. Com o site pronto, um feedback inicial sobre o resultado e o processo. E, se você topar, daqui a alguns meses, conte o que ele mudou no seu negócio.")
+        );
+      }
       acoes.append(botao("Combinado, vamos lá", "", () => ir(0)));
-      tela.append(lista, acoes);
+      tela.append(acoes);
     } else if (atual < total) {
       const p = passos[atual];
       fase = `c${p.cap}`;

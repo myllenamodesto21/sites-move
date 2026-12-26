@@ -58,7 +58,12 @@ h1 { font-family: var(--titulo); text-wrap: balance; letter-spacing: -.025em; }
 .botao:disabled { opacity: .4; cursor: default; }
 .botao--linha, .botao--fraco { background: transparent; color: var(--tinta); border-color: var(--linha); }
 
-.acordo { margin-top: 28px; border-top: 1px solid var(--linha); }
+.valor { margin: 26px 0 0; padding: 22px 24px; border-radius: 20px; background: var(--marinho); color: var(--papel); display: grid; gap: 16px 32px; }
+.valor dt { font-size: .95rem; color: #C6D0EA; }
+.valor dd { margin: 2px 0 0; font: 600 clamp(1.55rem, 6.4vw, 2rem)/1.15 var(--titulo); letter-spacing: -.02em; }
+.valor div:last-child dd { color: var(--bege); }
+.subtitulo { font: 600 1.4rem/1.2 var(--titulo); letter-spacing: -.015em; margin: 34px 0 0; }
+.acordo { margin-top: 16px; border-top: 1px solid var(--linha); }
 .acordo li { display: grid; align-content: start; grid-template-columns: 1fr; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--linha); }
 .acordo span { color: var(--azul); font-weight: 600; font-size: .92rem; }
 .acordo b { font: 600 1.25rem/1.25 var(--titulo); }
@@ -157,6 +162,7 @@ h1 { font-family: var(--titulo); text-wrap: balance; letter-spacing: -.025em; }
   .palco { overflow-y: auto; padding: 8px 40px 56px; }
   .vitrine { padding-bottom: 40px; }
   .mini { display: none; }
+  .valor { grid-template-columns: 1.35fr 1fr; }
   .acordo { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
 }
 @media (min-width: 960px) and (min-height: 900px) { .esboco { zoom: 1.12; } }

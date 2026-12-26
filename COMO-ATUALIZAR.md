@@ -89,7 +89,7 @@ Formulário que substitui a reunião inicial de um site ou app (HTML, CSS e JS p
 
 - Tudo que muda fica em `public/projeto/js/negocios.js`: fichas (`NEGOCIOS`), paletas, estilos, perguntas gerais (`GERAL`) e de cada segmento (`POR_TIPO`: saúde, moda, comida, serviços).
 - As partes seguem o Método Move: negócio, quem escolhe, posicionamento e só então site, visual e combinado.
-- `semCusto: true` mostra o combinado do portfólio (projeto sem custo em troca de feedback). Com `false`, a tela explica só o processo.
+- `semCusto: true` (Letícia, Beatriz e pipocaria) apresenta o projeto como presente: mostra o valor de referência (`VALOR`, hoje R$ 1.500), o trabalho envolvido e o feedback em retorno. Com `false` (versão geral e padrão da página montar), a tela explica só o processo.
 - Nada é guardado em servidor: as respostas ficam no aparelho da pessoa até o envio. Se a mensagem ficar longa demais para o link do WhatsApp, a página copia tudo e pede para colar na conversa.
 - O link da página montar leva a ficha dentro do endereço. Não coloque nele informação sigilosa.
 
