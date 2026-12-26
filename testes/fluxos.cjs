@@ -7,8 +7,11 @@ const ok=(c,m)=>{console.log((c?'OK   ':'FALHA')+' '+m); if(!c) process.exitCode
   // 1. Instagram -> bio -> oferta -> contato
   let p=await nova();
   await p.goto(B+'links/index.html?utm_source=instagram&utm_medium=bio');
-  await p.click('text=Conhecer o Planejamento');
-  await p.waitForLoadState();
+  ok(await p.locator('text=Conhecer o Planejamento').count()===0&&await p.locator('a:has-text("Quero conhecer a Move")').count()===1,'bio: conhecer a Move no lugar do Planejamento');
+  ok((await p.locator('[role=group] button').first().textContent()).includes('Gestão de Redes'),'bio: Gestão vem primeiro na escolha');
+  await p.click('button:has-text("Organizar meu conteúdo")');
+  await p.click('button:has-text("Ver o Planejamento")');
+  await p.waitForURL(/planejamento/);
   ok(p.url().includes('planejamento/index.html')&&p.url().includes('utm_source=instagram'),'bio → planejamento preserva utm: '+p.url());
   ok(await p.isVisible('text=entrega completa'),'preço visível no topo');
   await p.click('text=Ver a entrega da Andreza');
