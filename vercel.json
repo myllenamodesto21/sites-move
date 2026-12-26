@@ -1,5 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": true,
-  "redirects": [{ "source": "/black/", "destination": "/planejamento/", "permanent": true }]
+  "redirects": [
+    { "source": "/black/", "destination": "/planejamento/", "permanent": true },
+    { "source": "/projeto/:antigo((?!js|css|marca|fotos)[^/.]+)/", "destination": "/projeto/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/api/site/visitante/", "destination": "https://sistema.moveagencia.com.br/api/site/visitante" },
+    { "source": "/api/site/gestao/", "destination": "https://sistema.moveagencia.com.br/api/site/gestao" }
+  ],
+  "headers": [
+    {
+      "source": "/(gestao|orcamento|projeto)/",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
+  ]
 }

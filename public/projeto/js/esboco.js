@@ -90,7 +90,7 @@ class Esboco {
       heroi.append(f);
     } else {
       const s = svg("svg", { viewBox: "0 0 300 230", class: "es-arte", preserveAspectRatio: "xMidYMax slice" });
-      ARTES[d.arte](s);
+      (ARTES[d.arte] || ARTES.formas)(s);
       heroi.append(s);
     }
 

@@ -69,29 +69,20 @@ Página independente (HTML, CSS e JS puros, sem build), copiada como está para 
 
 `src/lib/medicao.ts` envia eventos para `window.dataLayer` somente se uma ferramenta de análise for instalada: clique no CTA principal, abertura de amostra, abertura de contato, abertura do WhatsApp e escolha de objetivo na bio.
 
-## 9. Propostas personalizadas: `public/propostas/<cliente>/`
+## 9. Gestão, formulários e orçamentos
 
-Cada orçamento é uma página independente (HTML, CSS e JS puros, sem build), publicada em `moveagencia.com.br/propostas/<cliente>/`. Tem `noindex`: só abre quem recebe o link.
+| Endereço | Para quem | Pasta |
+| --- | --- | --- |
+| `/gestao/` | Só a Move, com o e-mail e a senha de admin do Sistema Move | `public/gestao/` |
+| `/projeto/#<código>` | O negócio que recebeu o formulário | `public/projeto/` |
+| `/orcamento/#<código>` | Quem recebeu o orçamento | `public/orcamento/` |
 
-- Todo o texto fica no bloco JSON `<script id="proposta">` no fim do `index.html`. Para um novo orçamento, copie a pasta de uma proposta, troque o JSON e as fotos em `img/` (JPG sem texto por cima, na maior resolução disponível).
-- A proposta sempre mostra o valor personalizado. O site oficial não mostra preço de serviço.
-- Ordem das seções: capa, leitura do posicionamento (observado e hipótese), caminho, entregas, etapas, quem faz o quê, investimento e pitch da Gestão.
+Páginas em HTML, CSS e JS puros, sem build e com `noindex`. Sem o código do link, o formulário e o orçamento não mostram nada. O fim `.previa` abre sem contar visita nem gravar.
 
-## 10. Briefing de projetos: `public/projeto/`
-
-Formulário que substitui a reunião inicial de um site ou app (HTML, CSS e JS puros, sem build, com `noindex`). Uma pergunta por tela, esboço do site que se monta com as respostas e envio pelo WhatsApp da Move.
-
-| Endereço | Para quem |
-| --- | --- |
-| `/projeto/leticia-sampaio/`, `/projeto/beatriz/`, `/projeto/pipocaria/` | Versões prontas |
-| `/projeto/` | Versão geral: a primeira pergunta descobre o segmento |
-| `/projeto/montar/` | Uso interno: preenche uma ficha e gera o link personalizado e o convite, sem mexer em código |
-
-- Tudo que muda fica em `public/projeto/js/negocios.js`: fichas (`NEGOCIOS`), paletas, estilos, perguntas gerais (`GERAL`) e de cada segmento (`POR_TIPO`: saúde, moda, comida, serviços).
-- As partes seguem o Método Move: negócio, quem escolhe, posicionamento e só então site, visual e combinado.
-- `semCusto: true` (Letícia, Beatriz e pipocaria) apresenta o projeto como presente: mostra o valor de referência (`VALOR`, hoje R$ 1.500), o trabalho envolvido e o feedback em retorno. Com `false` (versão geral e padrão da página montar), a tela explica só o processo.
-- Nada é guardado em servidor: as respostas ficam no aparelho da pessoa até o envio. Se a mensagem ficar longa demais para o link do WhatsApp, a página copia tudo e pede para colar na conversa.
-- O link da página montar leva a ficha dentro do endereço. Não coloque nele informação sigilosa.
+- **Os dados não ficam aqui.** Este repositório é público: nunca coloque nele nome de cliente, respostas, valores ou links privados. Tudo fica no banco do Sistema Move, e o `vercel.json` encaminha `/api/site/visitante/` e `/api/site/gestao/` para lá. As rotas e as regras estão no repositório `sistema-move` (`src/app/api/site/` e a migração `gestao_do_site`).
+- **Perguntas do formulário:** `public/projeto/js/negocios.js` (gerais em `GERAL`, de cada segmento em `POR_TIPO`). O valor de referência dos projetos de presente é a constante `VALOR`.
+- **Texto de partida e campos do orçamento, e lista de sites:** `public/gestao/modelo-orcamento.js`. Campo novo no orçamento também entra em `public/orcamento/orcamento.js`.
+- Teste das três páginas, com um servidor de mentira: `node testes/gestao.cjs`.
 
 ## Antes de publicar
 

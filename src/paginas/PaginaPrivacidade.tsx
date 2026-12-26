@@ -20,7 +20,7 @@ export function PaginaPrivacidade() {
       </Bloco>
 
       <Bloco titulo="Ao navegar nos sites">
-        <p>Os sites da Move não pedem cadastro e não têm formulário de dados pessoais.</p>
+        <p>As páginas abertas da Move não pedem cadastro. Se você receber um link privado de formulário ou de orçamento, guardamos o que responder ali para planejar o seu projeto, e só a Move tem acesso.</p>
         <p>
           Para saber de onde veio a sua visita (por exemplo, do link da bio no Instagram), o seu navegador guarda essa origem apenas no seu aparelho, durante
           a visita, e a leva junto até a conversa. A Move não recebe essa informação sem que você clique em um contato.

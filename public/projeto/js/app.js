@@ -1,24 +1,39 @@
-/* Briefing de projetos Move: uma pergunta por tela, esboço ao vivo e envio pelo WhatsApp. */
+/* Briefing de projetos Move: uma pergunta por tela, esboço ao vivo e respostas salvas no link privado do negócio. */
 
 const Briefing = (() => {
-  const LIMITE_LINK = 7000; // acima disso o WhatsApp pode cortar a mensagem: copiamos em vez de mandar pelo link
+  const API = "/api/site/visitante/";
   let negocio, chave, base, respostas, passos, atual, esboco, cartaz, app, relogio;
+  let token, previa, versao, enviado; // versao: a última gravada no servidor
 
   /* ---------- Ficha do negócio ---------- */
 
   function texto(v, max) { return typeof v === "string" ? v.trim().slice(0, max) : ""; }
 
-  /* Link feito na página montar: a ficha vem no próprio endereço (#p=...). */
-  function lerFicha(hash) {
-    const m = /^#p=([\w-]+)$/.exec(hash);
-    if (!m) return null;
-    try {
-      const bytes = Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-      const f = JSON.parse(new TextDecoder().decode(bytes));
-      const tipo = Object.hasOwn(TIPOS, f.t) ? f.t : "servicos";
-      const itens = Array.isArray(f.i) ? f.i.map(x => texto(x, 40)).filter(Boolean).slice(0, 10) : [];
-      return { id: "p-" + m[1].slice(0, 40) + m[1].length, tipo, chamada: texto(f.c, 40), nome: texto(f.n, 60), projeto: texto(f.p, 160) || "o seu site", semCusto: f.g !== 0, opcoes: { itens } };
-    } catch { return null; }
+  /* A ficha vem do servidor, só para quem tem o link (#<código>). */
+  function lerFicha(f) {
+    const listas = f.opcoes && typeof f.opcoes === "object" ? f.opcoes : {};
+    const opcoes = {};
+    Object.keys(listas).forEach(k => {
+      if (!Array.isArray(listas[k])) return;
+      const v = listas[k].map(x => texto(x, 80)).filter(x => x && (k !== "paleta" || Object.hasOwn(PALETAS, x))).slice(0, 12);
+      if (v.length) opcoes[k] = v;
+    });
+    return {
+      tipo: Object.hasOwn(TIPOS, f.tipo) ? f.tipo : "", chamada: texto(f.chamada, 40), nome: texto(f.nome, 80),
+      projeto: texto(f.projeto, 160) || "o seu site", semCusto: f.semCusto === true, opcoes,
+      foto: /^fotos\/[\w-]+\.webp$/.test(f.foto) ? f.foto : "", arte: texto(f.arte, 20),
+      paleta: Object.hasOwn(PALETAS, f.paleta) ? f.paleta : ""
+    };
+  }
+
+  async function chamar(corpo) {
+    const resposta = await fetch(API, {
+      method: "POST", headers: { "Content-Type": "application/json" }, referrerPolicy: "no-referrer",
+      keepalive: !!corpo.saindo, body: JSON.stringify({ ...corpo, saindo: undefined, token })
+    });
+    const dados = await resposta.json().catch(() => ({}));
+    if (!resposta.ok) throw Object.assign(new Error(dados.erro || "Não foi possível agora."), { status: resposta.status });
+    return dados;
   }
 
   function tipoAtual() {
@@ -82,9 +97,56 @@ const Briefing = (() => {
     return escolhidos(p.id).join(", ");
   }
 
-  function guardar() {
-    try { localStorage.setItem(chave, JSON.stringify({ respostas, atual })); } catch { /* sem armazenamento, segue na memória */ }
+  /* Cada mudança fica no aparelho na hora e vai para o servidor logo depois. */
+  let mudou = false, salvando = null, esperaSalvar;
+
+  function guardarNoAparelho() {
+    if (previa) return;
+    try { localStorage.setItem(chave, JSON.stringify({ respostas, atual, versao, mudou })); } catch { /* sem armazenamento, segue na memória */ }
   }
+
+  function guardar(depois = 1200) {
+    if (previa || !Object.keys(respostas).length) return;
+    mudou = true;
+    guardarNoAparelho();
+    clearTimeout(esperaSalvar);
+    esperaSalvar = setTimeout(() => salvar().catch(() => {}), depois);
+  }
+
+  function pacote(enviar) {
+    const validos = passos.filter(visivel);
+    const feitos = validos.filter(respondida);
+    const p = passos[Math.min(Math.max(atual, 0), passos.length - 1)];
+    return {
+      respostas, posicao: Math.max(-2, Math.min(atual, passos.length)), respondidas: feitos.length, total: validos.length,
+      parte: p ? PARTES[p.cap].nome : "", enviar,
+      resumo: feitos.map(q => ({ parte: PARTES[q.cap].nome, pergunta: q.r, resposta: mostrar(q) }))
+    };
+  }
+
+  /* Um salvamento por vez, para o mais antigo nunca chegar depois do mais novo. */
+  async function salvar(enviar = false) {
+    clearTimeout(esperaSalvar);
+    while (salvando) await salvando.catch(() => {});
+    if (!mudou && !enviar) return;
+    mudou = false;
+    salvando = chamar({ acao: "salvar_formulario", dados: pacote(enviar) });
+    try {
+      versao = (await salvando).versao;
+      if (enviar) enviado = true;
+      avisarSalvo("Salvo");
+    } catch (erro) {
+      mudou = true;
+      avisarSalvo(erro.status === 404 ? "Este link foi desligado" : "Sem conexão, guardado neste aparelho");
+      if (!enviar && erro.status !== 404) esperaSalvar = setTimeout(() => salvar().catch(() => {}), 15000);
+      throw erro;
+    } finally {
+      salvando = null;
+      guardarNoAparelho();
+    }
+  }
+
+  function avisarSalvo(t) { if (app) app.salvo.textContent = t; }
 
   function responder(p, mudanca) {
     // Mudou o tipo do negócio: as respostas que dependiam dele deixam de valer.
@@ -279,7 +341,7 @@ const Briefing = (() => {
     while (passos[i] && !visivel(passos[i])) i += passo;
     atual = i;
     if (i >= passos.length) editando = false;
-    guardar();
+    if (!enviado) guardar(200); // depois do envio, só uma resposta mudada conta como novidade
     if (!semHistorico) { try { history.pushState({ i }, ""); } catch { /* prévia sem histórico */ } }
     desenhar();
     app.palco.scrollTop = 0;
@@ -325,7 +387,7 @@ const Briefing = (() => {
       );
       acoes.append(botao("Começar", "", () => ir(-1)));
       if (temInicio && voltarPara != null) acoes.append(botao("Continuar de onde parei", "botao--linha", () => ir(voltarPara)));
-      tela.append(acoes, el("p", "miudo", "Reserve uns 25 minutos ou responda em partes: dá para pular, voltar e continuar depois. As respostas ficam salvas só neste aparelho até você enviar."));
+      tela.append(acoes, el("p", "miudo", "Reserve uns 25 minutos ou responda em partes: dá para pular, voltar e continuar depois, até em outro aparelho. Suas respostas são salvas enquanto você escreve e chegam só à Move. Este link é só seu, então não o compartilhe."));
     } else if (atual === -1) {
       fase = "combinado";
       const g = negocio.semCusto;
@@ -389,33 +451,44 @@ const Briefing = (() => {
       const falta = passos.findIndex(p => p.obrig && visivel(p) && !respondida(p));
       if (falta >= 0) acoes.append(botao("Responder o que falta", "", () => ir(falta)));
       else {
-        const msg = mensagem();
-        const longa = zap(msg).length > LIMITE_LINK;
-        const a = el("a", "botao", longa ? "Copiar e abrir o WhatsApp" : "Enviar pelo WhatsApp");
-        a.href = longa ? zap(`Oi, Move! Respondi o briefing do site (${(r("nome").v || "").trim()}). Vou colar as respostas aqui:`) : zap(msg);
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.addEventListener("click", () => {
-          const copia = longa ? copiar(msg) : Promise.resolve(false);
-          copia.then(ok => { app.colar = longa ? (ok ? "copiou" : "falhou") : ""; setTimeout(() => ir(total + 1), 300); });
+        const erro = el("div", "aviso");
+        erro.hidden = true;
+        erro.setAttribute("role", "alert");
+        const b = botao(enviado ? "Enviar de novo" : "Enviar para a Move", "", async () => {
+          if (previa) return ir(total + 1);
+          b.disabled = true;
+          b.textContent = "Enviando...";
+          try { await salvar(true); ir(total + 1); }
+          catch (e) {
+            b.disabled = false;
+            b.textContent = "Tentar de novo";
+            const msg = mensagem();
+            const copiarTudo = botao("Copiar respostas", "botao--linha", async () => { copiarTudo.textContent = await copiar(msg) ? "Copiado" : "Não deu para copiar"; });
+            erro.replaceChildren(el("p", "", `${e.message} Suas respostas continuam guardadas neste aparelho. Se preferir, copie tudo e mande pelo WhatsApp.`), copiarTudo);
+            erro.hidden = false;
+          }
         });
-        const c = botao("Copiar respostas", "botao--linha", async () => { c.textContent = await copiar(msg) ? "Copiado" : "Não deu para copiar"; });
-        acoes.append(a, c);
-        if (longa) tela.append(el("p", "aviso", "Você contou bastante, que ótimo! Vamos copiar tudo: no WhatsApp, é só colar na conversa e enviar."));
+        acoes.append(b);
+        tela.append(erro);
       }
       tela.append(acoes, lista);
     } else {
       fase = "fim";
       const audios = passos.filter(p => visivel(p) && r(p.id).audio);
-      tela.append(titulo("Falta só tocar em enviar no WhatsApp.", "gigante"));
-      if (app.colar === "copiou") tela.append(el("p", "aviso", "Suas respostas já estão copiadas. Cole na conversa e envie."));
-      if (app.colar === "falhou") tela.append(el("p", "aviso", "Não conseguimos copiar as respostas sozinhos. Volte à revisão e toque em “Copiar respostas”."));
-      tela.append(el("p", "apoio", "Depois, aproveite a mesma conversa para mandar:"));
+      tela.append(
+        titulo("Recebemos as suas respostas.", "gigante"),
+        el("p", "apoio", "Agradecemos por contar tanto do seu negócio. Vamos estudar cada resposta e chamar você para o próximo passo."),
+        el("p", "apoio", "Enquanto isso, mande para a gente pelo WhatsApp:")
+      );
       const ul = el("ul", "lembretes");
       audios.forEach(p => ul.append(el("li", "", `O áudio sobre: ${p.t}`)));
       ul.append(el("li", "", "O logo e as fotos que você já tiver"), el("li", "", "Prints ou links do que você acha bonito"));
-      acoes.append(botao("Voltar à revisão", "botao--linha", () => ir(total)));
-      tela.append(ul, acoes, el("p", "miudo", `O WhatsApp não abriu? Chame a Move no ${CONTATO.exibicao}.`));
+      const a = el("a", "botao", "Abrir o WhatsApp");
+      a.href = zap(`Oi, Move! Respondi o formulário do site (${(r("nome").v || negocio.nome || "").trim()}). Vou mandar os materiais por aqui.`);
+      a.target = "_blank";
+      a.rel = "noopener";
+      acoes.append(a, botao("Rever respostas", "botao--linha", () => ir(total)));
+      tela.append(ul, acoes);
     }
 
     document.documentElement.dataset.fase = fase;
@@ -434,16 +507,42 @@ const Briefing = (() => {
 
   /* ---------- Início ---------- */
 
-  function iniciar(id, raiz) {
+  /* Tela única para link errado, desligado ou sem conexão. */
+  function recado(raiz, t, nota, rotulo, acao) {
+    const palco = el("main", "palco palco--so"), tela = el("div", "tela"), acoes = el("div", "acoes");
+    acoes.append(botao(rotulo, "", acao));
+    tela.append(titulo(t, "grande"), el("p", "apoio", nota), acoes);
+    palco.append(tela);
+    raiz.replaceChildren(palco);
+  }
+
+  async function iniciar(raiz) {
     base = document.documentElement.dataset.base || "";
-    negocio = lerFicha(location.hash) || { id, ...(NEGOCIOS[id] || NEGOCIOS.geral) };
-    chave = `move-briefing-${negocio.id}`;
-    respostas = {};
-    voltarPara = null;
-    try {
-      const salvo = JSON.parse(localStorage.getItem(chave));
-      if (salvo && salvo.respostas) { respostas = salvo.respostas; if (salvo.atual >= 0) voltarPara = salvo.atual; }
-    } catch { /* começa do zero */ }
+    const m = /^#([\w-]{43})(\.previa)?$/.exec(location.hash);
+    const semLink = () => recado(raiz, "Este formulário abre pelo link que a Move enviou.", "Confira se o endereço veio completo ou peça o seu link para a gente.", "Falar com a Move", () => { location.href = zap("Oi, Move! Quero o link do meu formulário."); });
+    if (!m) return semLink();
+    token = m[1];
+    previa = !!m[2];
+    let vindo;
+    try { vindo = await chamar({ acao: "abrir_formulario", previa }); }
+    catch (e) {
+      if (e.status === 404) return semLink();
+      return recado(raiz, "Não conseguimos abrir agora.", "Pode ser a conexão. Suas respostas continuam guardadas.", "Tentar de novo", () => location.reload());
+    }
+    negocio = lerFicha(vindo.ficha);
+    respostas = vindo.respostas;
+    versao = vindo.versao;
+    enviado = vindo.enviado;
+    chave = `move-briefing-${token.slice(0, 16)}`;
+    voltarPara = vindo.posicao >= 0 ? vindo.posicao : null;
+    if (!previa) {
+      try {
+        // O aparelho tem algo que ainda não chegou ao servidor, e nada mais novo entrou por outro aparelho.
+        const salvo = JSON.parse(localStorage.getItem(chave));
+        if (salvo && salvo.mudou && salvo.versao === versao) { respostas = salvo.respostas; voltarPara = salvo.atual >= 0 ? salvo.atual : null; mudou = true; }
+      } catch { /* segue com o que veio do servidor */ }
+      addEventListener("pagehide", () => { if (mudou) chamar({ acao: "salvar_formulario", dados: pacote(false), saindo: true }).catch(() => {}); });
+    }
 
     raiz.innerHTML = `
       <img class="fundo-m" src="${base}marca/m-inteiro.webp" alt="">
@@ -451,13 +550,15 @@ const Briefing = (() => {
         <button class="voltar" type="button" hidden aria-label="Voltar para a tela anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
         <img class="logo logo--claro" src="${base}marca/move-claro.webp" alt="Move Agência Digital" width="320" height="79">
         <img class="logo logo--azul" src="${base}marca/move-azul.webp" alt="" width="320" height="79">
+        <span class="salvo" role="status"></span>
         <div class="progresso" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100"><i></i></div>
       </header>
       <main class="palco"></main>
       <aside class="vitrine"><p class="vitrine__nota">Esboço ilustrativo. O site final é criado a partir das suas respostas.</p></aside>
       <button class="mini" type="button" hidden aria-label="Ver o esboço do site"><span>Ver esboço</span></button>`;
     const q = s => raiz.querySelector(s);
-    app = { palco: q(".palco"), voltar: q(".voltar"), progresso: q(".progresso"), barra: q(".progresso i"), mini: q(".mini"), vitrine: q(".vitrine"), colar: "" };
+    app = { palco: q(".palco"), voltar: q(".voltar"), progresso: q(".progresso"), barra: q(".progresso i"), mini: q(".mini"), vitrine: q(".vitrine"), salvo: q(".salvo") };
+    if (previa) avisarSalvo("Prévia: nada é gravado");
     esboco = new Esboco();
     app.vitrine.prepend(esboco.raiz);
 
@@ -472,7 +573,9 @@ const Briefing = (() => {
     montarPassos();
     if (voltarPara != null && (!respostasIniciais || voltarPara > passos.length)) voltarPara = respostasIniciais ? passos.length : null;
     desenhar();
+    if (mudou) guardar(0);
   }
 
+  addEventListener("hashchange", () => location.reload());
   return { iniciar };
 })();

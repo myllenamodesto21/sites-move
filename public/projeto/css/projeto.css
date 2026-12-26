@@ -33,11 +33,14 @@ h1:focus { outline: none; }
 .logo { height: 20px; width: auto; }
 .logo--azul, [data-fase=combinado] .logo--claro, [data-fase=c4] .logo--claro, [data-fase=revisao] .logo--claro { display: none; }
 [data-fase=combinado] .logo--azul, [data-fase=c4] .logo--azul, [data-fase=revisao] .logo--azul { display: block; }
+.salvo { margin-left: auto; font-size: .82rem; color: var(--tinta2); text-align: right; }
+.salvo + .progresso { margin-left: 0; }
 .voltar { width: 44px; height: 44px; margin-left: -12px; display: grid; place-items: center; border: 0; background: none; border-radius: 50%; }
 .progresso { flex: 1; max-width: 220px; margin-left: auto; height: 3px; border-radius: 3px; background: var(--linha); overflow: hidden; }
 .progresso i { display: block; height: 100%; background: var(--realce); transform-origin: left; transition: transform .6s var(--curva); }
 
 .palco { position: relative; z-index: 1; padding: 20px var(--lado) 120px; display: grid; align-items: center; }
+.palco--so { grid-row: 1 / -1; }
 .tela { width: 100%; max-width: 620px; margin-inline: auto; }
 .tela > * { animation: entra .6s var(--curva) backwards; }
 .tela > :nth-child(2) { animation-delay: .06s; } .tela > :nth-child(3) { animation-delay: .12s; } .tela > :nth-child(n+4) { animation-delay: .18s; }
@@ -170,20 +173,3 @@ h1 { font-family: var(--titulo); text-wrap: balance; letter-spacing: -.025em; }
 @media (min-width: 960px) and (max-height: 690px) { .esboco { zoom: .74; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* ---------- Página montar ---------- */
-.montar { max-width: 1080px; margin: 0 auto; padding: 12px var(--lado) 72px; position: relative; z-index: 1; }
-.montar__grade { display: grid; gap: 40px; margin-top: 36px; }
-.montar label:not(.opcao), .montar fieldset { display: block; margin: 0 0 24px; padding: 0; border: 0; }
-.montar legend, .rotulo { display: block; font-weight: 600; padding: 0; }
-.montar small { display: block; font-size: .92rem; color: var(--tinta2); }
-.montar :is(input[type=text], textarea) { width: 100%; background: transparent; border: 0; border-bottom: 2px solid var(--linha); border-radius: 0; padding: 10px 0; }
-.montar :is(input[type=text], textarea):focus { outline: none; border-color: var(--realce); }
-.montar .opcoes { margin-top: 12px; }
-.montar h2 { font: 600 1.5rem/1.2 var(--titulo); margin: 0; }
-.convite { padding: 22px; border-radius: 20px; background: var(--azul); }
-.convite p { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 12px; }
-.prontos { margin-top: 36px; }
-.prontos li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
-.prontos b { flex: 1 1 180px; font-weight: 600; }
-.prontos :is(a, button) { color: inherit; min-height: 44px; display: inline-flex; align-items: center; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
-@media (min-width: 900px) { .montar__grade { grid-template-columns: 1fr 1fr; gap: 72px; } }
