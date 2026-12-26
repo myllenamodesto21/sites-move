@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { oferta } from "../../config/oferta";
 import { estrategia, perfil, semana } from "../../config/amostras";
-import { dataBrasilia, emCampanha, estadoDaCampanha, parcelasBlack, prazoCampanha, reais } from "../../lib/campanha";
+import { reais } from "../../lib/moeda";
 import { href } from "../../lib/rotas";
 import { registrar } from "../../lib/medicao";
 import { Cabecalho, Pagina, Rodape } from "../../componentes/Estrutura";
@@ -11,43 +11,19 @@ import { Faq, type Pergunta } from "../../componentes/Faq";
 import { Letreiro, TituloCinetico } from "../../componentes/Movimento";
 import { EntregaDesdobrada } from "./EntregaDesdobrada";
 import { Contratar } from "./Contratar";
-import { Contador } from "./Contador";
 import { CenaDaDor } from "./CenaDaDor";
 
-const estado = estadoDaCampanha();
-const campanha = emCampanha(estado);
-const c = oferta.campanha;
-const economia = oferta.regular.preco - c.preco;
-const parcelas = parcelasBlack();
 const pauta = semana.find((d) => d.exibir && d.trecho)!;
 
-function atualizarSeo() {
-  if (estado === "ativa") document.title = `Black Move | Planejamento de ${reais(oferta.regular.preco)} por ${reais(c.preco)}`;
-  else if (estado === "pre") document.title = `Black Move | Planejamento por ${reais(c.preco)} a partir de ${dataBrasilia(c.inicio)}`;
-}
-
-const EYEBROW: Record<typeof estado, string> = {
-  pre: `Black Move · começa em ${dataBrasilia(c.inicio)}`,
-  ativa: `Black Move · até ${dataBrasilia(c.fim)}`,
-  esgotada: "Black Move · agenda preenchida",
-  encerrada: oferta.produto,
-  "sem-campanha": oferta.produto,
-};
-
-
 export function PaginaPlanejamento() {
-  useEffect(atualizarSeo, []);
   const heroi = useRef<HTMLElement>(null);
   const preco = useRef<HTMLElement>(null);
   const barra = useBarraFixa(heroi, preco);
-  const duvida = () => abrirContato(campanha ? "duvida-black" : "planejamento");
+  const duvida = () => abrirContato("planejamento");
 
   return (
     <Pagina>
       <div className="noite min-h-svh text-papel">
-        {estado === "encerrada" && new URLSearchParams(location.search).has("de-black") && (
-          <p className="bg-bege py-3 text-center text-sm text-marinho">A Black encerrou. O Planejamento continua.</p>
-        )}
         <Cabecalho
           noturno
           acao={{ rotulo: "Tirar uma dúvida", onClick: duvida }}
@@ -58,8 +34,7 @@ export function PaginaPlanejamento() {
             <div className="envoltorio grid gap-12 pb-16 pt-10 md:pb-24 md:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
               <div className="relative z-10">
                 <p className="rotulo surgir inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-4 py-2 text-bege ring-1 ring-white/10">
-                  {campanha && <span aria-hidden="true" className="pulso size-1.5 rounded-full bg-terracota" />}
-                  {EYEBROW[estado]}
+                  {oferta.produto}
                 </p>
                 <TituloCinetico
                   texto="O planejamento que a Andreza recebeu."
@@ -72,7 +47,7 @@ export function PaginaPlanejamento() {
                 </p>
 
                 <div className="surgir mt-8" style={{ ["--atraso" as string]: "800ms" }}>
-                  <PrecoDrama />
+                  <PrecoAbertura />
                 </div>
 
                 <div className="surgir mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" style={{ ["--atraso" as string]: "950ms" }}>
@@ -81,28 +56,23 @@ export function PaginaPlanejamento() {
                     onClick={() => registrar("clique_cta_principal", { pagina: "planejamento" })}
                     className="group inline-flex min-h-14 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-bege px-7 text-[1.02rem] font-semibold text-marinho shadow-[0_18px_50px_-18px_rgba(236,220,195,0.55)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
                   >
-                    {estado === "ativa" ? "Quero a mesma entrega" : estado === "pre" ? "Ver a condição da Black" : "Quero o meu Planejamento"}
+                    Quero o meu Planejamento
                     <Seta className="size-4 transition-transform group-hover:translate-x-1" />
                   </a>
                   <a href="#entregaveis" className="inline-flex min-h-12 items-center justify-center gap-2 px-2 text-[0.95rem] text-papel/80 underline decoration-white/30 underline-offset-[6px] hover:text-papel">
                     Ver a entrega da Andreza
                   </a>
                 </div>
-                <Contador estado={estado} className="surgir mt-9" />
               </div>
 
               <LequeDaEntrega />
             </div>
           </section>
 
-          {/* Faixa da Black */}
-          <section aria-label={campanha ? "Black Move" : "O que a entrega reúne"} className="border-y border-white/10 py-4 md:py-5">
+          {/* O que a entrega reúne */}
+          <section aria-label="O que a entrega reúne" className="border-y border-white/10 py-4 md:py-5">
             <Letreiro
-              itens={
-                campanha
-                  ? ["Black Move", `De ${reais(oferta.regular.preco)} por ${reais(c.preco)}`, `${dataBrasilia(c.inicio)} a ${dataBrasilia(c.fim)}`, "24 pautas escritas", "Vagas por ordem de contratação"]
-                  : ["Diagnóstico", "Estratégia", "24 pautas", "Oito semanas", "Dois meses de acompanhamento"]
-              }
+              itens={["Diagnóstico", "Estratégia", "24 pautas", "Oito semanas", "Dois meses de acompanhamento"]}
               classeItem="font-titulo text-[1.6rem] font-semibold uppercase tracking-[-0.01em] text-transparent [-webkit-text-stroke:1px_rgba(236,220,195,0.7)] md:text-[2.4rem]"
               separador={<span className="text-[1.4rem] text-terracota md:text-[2rem]">✦</span>}
               duracao={40}
@@ -149,32 +119,22 @@ export function PaginaPlanejamento() {
           {/* 4. A entrega por dentro: prints reais, capítulo a capítulo */}
           <EntregaDesdobrada />
 
-          {/* 5. O preço: de 1.800 por 1.000 */}
+          {/* 5. O preço */}
           <section id="investimento" ref={preco} className="relative overflow-hidden py-20 md:py-28">
             <div className="envoltorio">
               <div className="max-w-3xl" data-revelar>
-                <p className="rotulo text-bege">{campanha ? "Black Move" : "Investimento"}</p>
+                <p className="rotulo text-bege">Investimento</p>
                 <h2 className="display mt-4 text-[2.3rem] md:text-[3.6rem]">
-                  {campanha ? (
-                    <>
-                      Tudo isso vale {reais(oferta.regular.preco)}. <span className="text-bege">Na Black, sai por {reais(c.preco)}.</span>
-                    </>
-                  ) : (
-                    <>Oito semanas de conteúdo com direção, do diagnóstico à última pauta.</>
-                  )}
+                  Oito semanas de conteúdo com direção, do diagnóstico à última pauta.
                 </h2>
               </div>
 
               <div className="mt-12 grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-                <Cupom />
+                <ResumoDaEntrega />
                 <div className="flex flex-col gap-6 rounded-[2rem] bg-gradient-to-b from-[#16224a] to-[#0c1430] p-6 ring-1 ring-white/12 md:p-10 lg:sticky lg:top-24" data-revelar>
-                  <BlocoPreco />
-                  <Contratar estado={estado} claro />
-                  <Contador estado={estado} />
+                  <p className="font-titulo text-[4rem] font-semibold leading-none tracking-[-0.04em] text-bege">{reais(oferta.regular.preco)}</p>
+                  <Contratar claro />
                   <p className="text-sm text-papel/60">{oferta.pagamento}</p>
-                  {oferta.equipe.repasse.confirmado && estado === "ativa" && (
-                    <p className="rounded-2xl bg-white/[0.06] p-4 text-sm text-papel/80">{oferta.equipe.repasse.texto}</p>
-                  )}
                   <button type="button" onClick={duvida} className="self-start text-left text-sm text-papel/80 underline underline-offset-4 hover:text-papel">
                     Tem uma dúvida sobre a entrega? Converse com a Move.
                   </button>
@@ -236,12 +196,10 @@ export function PaginaPlanejamento() {
               <p className="manuscrita text-[2rem] text-bege md:text-[2.6rem]">a Andreza recebeu.</p>
               <h2 className="display mx-auto mt-2 max-w-4xl text-[2.6rem] md:text-[4.6rem]">Agora é a vez do seu negócio.</h2>
               <p className="mx-auto mt-5 max-w-xl text-lg text-papel/65">
-                {campanha
-                  ? `De ${reais(oferta.regular.preco)} por ${reais(c.preco)}${parcelas ? ` (ou ${parcelas} no cartão)` : ""} com o cupom ${c.cupom ?? "da Black"}, ${prazoCampanha()}, enquanto houver agenda.`
-                  : "Conheça seu público, organize o que sua marca precisa comunicar e tenha as próximas oito semanas planejadas."}
+                Conheça seu público, organize o que sua marca precisa comunicar e tenha as próximas oito semanas planejadas.
               </p>
               <div className="mt-9 flex flex-col items-center gap-4">
-                <Contratar estado={estado} claro centro />
+                <Contratar claro centro />
                 <button type="button" onClick={duvida} className="min-h-11 text-[0.95rem] text-papel/75 underline underline-offset-4 hover:text-papel">
                   Tirar uma dúvida no WhatsApp
                 </button>
@@ -261,10 +219,10 @@ export function PaginaPlanejamento() {
       >
         <div className="envoltorio flex items-center justify-between gap-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <p className="text-sm leading-tight text-papel/80">
-            <PrecoCurto />
+            Investimento: <strong className="text-bege">{reais(oferta.regular.preco)}</strong>
           </p>
           <a href="#investimento" tabIndex={barra ? 0 : -1} className="min-h-11 shrink-0 rounded-full bg-bege px-5 py-3 text-sm font-semibold text-marinho">
-            {estado === "pre" || estado === "esgotada" ? "Ver condição" : "Garantir"}
+            Contratar
           </a>
         </div>
       </div>
@@ -274,39 +232,7 @@ export function PaginaPlanejamento() {
 
 /* ---------- Abertura ---------- */
 
-/** O preço da Black como protagonista: o antigo riscado, o novo em destaque. */
-function PrecoDrama() {
-  if (estado === "ativa" || estado === "pre") {
-    return (
-      <div>
-        <p className="flex flex-wrap items-end gap-x-4 gap-y-1">
-          <span className="sr-only">
-            De {reais(oferta.regular.preco)} por {reais(c.preco)}
-          </span>
-          <span aria-hidden="true" className="flex items-baseline gap-2 pb-2 text-papel/50">
-            <span className="text-sm">De</span>
-            <span className="riscado font-titulo text-[1.7rem] font-medium md:text-[2rem]">{reais(oferta.regular.preco)}</span>
-            <span className="text-sm">por</span>
-          </span>
-          <span aria-hidden="true" className="preco-novo font-titulo text-[4.2rem] font-semibold leading-[0.9] tracking-[-0.04em] text-bege md:text-[5.6rem]">
-            {reais(c.preco)}
-          </span>
-        </p>
-        <p className="mt-3 text-sm text-papel/60">
-          {estado === "ativa" ? (
-            <>
-              {parcelas && <>Ou <strong className="font-semibold text-papel">{parcelas}</strong> no cartão. </>}Você economiza <strong className="font-semibold text-papel">{reais(economia)}</strong>{c.cupom && <> com o cupom <strong className="font-semibold tracking-wide text-bege">{c.cupom}</strong></>}. Até {dataBrasilia(c.fim)}, enquanto houver agenda.
-            </>
-          ) : (
-            <>
-              {parcelas && <>Ou {parcelas} no cartão. </>}Só de {dataBrasilia(c.inicio)} a {dataBrasilia(c.fim)}. A Black começa em {dataBrasilia(c.inicio)}, à 0h (horário de Brasília).
-            </>
-          )}
-        </p>
-      </div>
-    );
-  }
-  if (estado === "esgotada") return <p className="display text-[1.8rem] text-bege">A agenda da Black foi preenchida.</p>;
+function PrecoAbertura() {
   return (
     <p className="flex items-baseline gap-3">
       <span className="font-titulo text-[3.6rem] font-semibold leading-none tracking-[-0.04em] text-bege">{reais(oferta.regular.preco)}</span>
@@ -423,10 +349,10 @@ const VIRADAS = [
 
 /* ---------- Preço ---------- */
 
-/** A entrega como um cupom: cada item, o total cheio e o total da Black. */
-function Cupom() {
+/** O resumo da entrega: cada item e o valor. */
+function ResumoDaEntrega() {
   return (
-    <div className="cupom relative rounded-[1.75rem] bg-papel p-6 text-marinho md:p-9" data-revelar>
+    <div className="resumo-entrega relative rounded-[1.75rem] bg-papel p-6 text-marinho md:p-9" data-revelar>
       <div className="flex items-center justify-between gap-4 border-b border-dashed border-marinho/25 pb-4">
         <p className="rotulo text-azul">O que você recebe</p>
         <p className="text-xs text-suave">{oferta.produto}</p>
@@ -449,82 +375,10 @@ function Cupom() {
       <div className="mt-2 border-t-2 border-marinho pt-4">
         <p className="flex items-baseline justify-between gap-4">
           <span className="text-suave">Valor da entrega</span>
-          <span className={`font-titulo text-xl ${campanha ? "text-suave line-through decoration-terracota decoration-2" : "font-semibold"}`}>{reais(oferta.regular.preco)}</span>
+          <span className="font-titulo text-xl font-semibold">{reais(oferta.regular.preco)}</span>
         </p>
-        {campanha && c.cupom && (
-          <p className="mt-2 flex items-baseline justify-between gap-4 text-[0.95rem]">
-            <span className="text-suave">
-              Cupom <strong className="font-semibold tracking-wide text-marinho">{c.cupom}</strong>
-            </span>
-            <span className="font-titulo text-terracota">- {reais(economia)}</span>
-          </p>
-        )}
-        {campanha && (
-          <p className="mt-2 flex items-baseline justify-between gap-4">
-            <span className="font-semibold">Na Black Move</span>
-            <span className="font-titulo text-[2.2rem] font-semibold leading-none tracking-[-0.03em] text-azul">{reais(c.preco)}</span>
-          </p>
-        )}
-        {campanha && parcelas && <p className="mt-1 text-right text-sm text-suave">ou {parcelas} no cartão</p>}
       </div>
     </div>
-  );
-}
-
-function BlocoPreco() {
-  if (estado === "ativa") {
-    return (
-      <div>
-        <p className="text-papel/60">
-          De <s className="decoration-terracota decoration-2">{reais(oferta.regular.preco)}</s> por
-        </p>
-        <p className="mt-1 font-titulo text-[4.4rem] font-semibold leading-none tracking-[-0.04em] text-bege">{reais(c.preco)}</p>
-        {parcelas && <p className="mt-2 text-papel/75">ou <strong className="font-semibold text-papel">{parcelas}</strong> no cartão</p>}
-        <p className="mt-4 inline-flex rounded-full bg-terracota/20 px-3 py-1 text-sm font-medium text-bege">Você economiza {reais(economia)}</p>
-        <p className="mt-4 text-sm text-papel/60">Condição válida {prazoCampanha()}. As vagas seguem a ordem de contratação.</p>
-      </div>
-    );
-  }
-  if (estado === "pre") {
-    return (
-      <div>
-        <p className="text-papel/60">A Black começa em {dataBrasilia(c.inicio)}.</p>
-        <p className="mt-1 font-titulo text-[4.4rem] font-semibold leading-none tracking-[-0.04em] text-bege">{reais(c.preco)}</p>
-        <p className="mt-4 text-sm text-papel/60">
-          De {dataBrasilia(c.inicio)} a {dataBrasilia(c.fim)}. {parcelas ? `Ou ${parcelas} no cartão. ` : ""}Depois, o preço volta para {reais(oferta.regular.preco)}.
-        </p>
-      </div>
-    );
-  }
-  if (estado === "esgotada") {
-    return (
-      <div>
-        <p className="display text-[2rem] leading-tight">A agenda desta condição foi preenchida.</p>
-        <p className="mt-3 text-sm text-papel/60">Fale com a Move sobre a próxima disponibilidade.</p>
-      </div>
-    );
-  }
-  return <p className="font-titulo text-[4rem] font-semibold leading-none tracking-[-0.04em] text-bege">{reais(oferta.regular.preco)}</p>;
-}
-
-function PrecoCurto() {
-  if (estado === "ativa")
-    return (
-      <>
-        De <s>{reais(oferta.regular.preco)}</s> por <strong className="text-bege">{reais(c.preco)}</strong> até {dataBrasilia(c.fim)}
-      </>
-    );
-  if (estado === "pre")
-    return (
-      <>
-        Black: <strong className="text-bege">{reais(c.preco)}</strong> de {dataBrasilia(c.inicio)} a {dataBrasilia(c.fim)}
-      </>
-    );
-  if (estado === "esgotada") return <>Agenda da Black preenchida</>;
-  return (
-    <>
-      Investimento: <strong className="text-bege">{reais(oferta.regular.preco)}</strong>
-    </>
   );
 }
 
@@ -547,7 +401,7 @@ function PapelDe({ titulo, itens, destaque = false }: { titulo: string; itens: r
 }
 
 function perguntas(): Pergunta[] {
-  const base: Pergunta[] = [
+  return [
     { p: "Vou receber exatamente o que a Andreza recebeu?", r: "Você recebe a mesma base: diagnóstico, estratégia pelo Método Move e pautas escritas com orientação, construídas para o seu negócio. Alguns materiais do projeto dela, como os guias de Stories e de fotografia, foram complementos daquela consultoria; em cada amostra você vê o que entra no pacote." },
     { p: "A Move grava, edita e publica?", r: "Nesta consultoria, a Move entrega estratégia, textos e orientações. A execução fica com você ou com quem você contratar." },
     { p: "São 24 posts prontos para publicar?", r: "São 24 pautas escritas e orientadas. Você ainda realiza a produção da imagem ou do vídeo, a edição e a publicação." },
@@ -557,16 +411,11 @@ function perguntas(): Pergunta[] {
     { p: "Como funciona o acompanhamento?", r: "Pelo WhatsApp durante os dois meses de execução do calendário, para orientar a aplicação da entrega." },
     {
       p: "Posso parcelar?",
-      r: `Sim. O pagamento é por Pix ou cartão${parcelas && campanha ? `, e na Black o cartão sai em até ${parcelas}` : ""}. O valor total com as condições do parcelamento aparece no checkout antes de você concluir.`,
+      r: "Sim. O pagamento é por Pix ou cartão. O valor total com as condições do parcelamento aparece no checkout antes de você concluir.",
     },
-    ...(campanha && c.cupom
-      ? [{ p: "Como garanto o preço da Black?", r: `No checkout, aplique o cupom ${c.cupom}. Ele tira ${reais(economia)} do valor e o Planejamento sai por ${reais(c.preco)}. Ao clicar no botão de compra desta página, o cupom já fica copiado.` }]
-      : []),
     { p: "Existe garantia de seguidores ou vendas?", r: "A entrega é de estratégia e orientação. Resultados dependem também da execução, da oferta, do atendimento e do contexto do negócio." },
     { p: "Posso desistir?", r: "Sim. Em compras pelo site, você tem 7 dias corridos para desistir, com devolução integral, como prevê o Código de Defesa do Consumidor." },
   ];
-  if (campanha) base.push({ p: "O preço continua depois da Black?", r: `Não. A partir de 05/12, o preço volta para ${reais(oferta.regular.preco)}.` });
-  return base;
 }
 
 /** Mostra a barra fixa entre o fim da abertura e o início do preço. */

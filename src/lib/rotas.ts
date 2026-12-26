@@ -3,7 +3,7 @@
  * (utm_*, fbclid, gclid, ref, origem) do Instagram até o contato ou checkout.
  */
 const PREVIA = import.meta.env.MODE === "previa";
-const CHAVES = /^(utm_[a-z]+|fbclid|gclid|ref|origem|estado)$/;
+const CHAVES = /^(utm_[a-z]+|fbclid|gclid|ref|origem)$/;
 const MEMORIA = "move-origem";
 
 export type Rota = "inicio" | "planejamento" | "links" | "privacidade" | "termos" | "metodo" | "jornada" | "sobMedida";
@@ -15,11 +15,11 @@ export function parametrosDeOrigem(): URLSearchParams {
   const origem = new URLSearchParams();
   atuais.forEach((v, k) => CHAVES.test(k) && origem.set(k, v));
   try {
-    if ([...origem.keys()].some((k) => k !== "estado")) {
+    if ([...origem.keys()].length) {
       sessionStorage.setItem(MEMORIA, origem.toString());
     } else {
       const guardada = new URLSearchParams(sessionStorage.getItem(MEMORIA) ?? "");
-      guardada.forEach((v, k) => !origem.has(k) && k !== "estado" && origem.set(k, v));
+      guardada.forEach((v, k) => !origem.has(k) && origem.set(k, v));
     }
   } catch {
     /* navegação privada: segue só com a URL */
@@ -42,7 +42,7 @@ export function href(rota: Rota, opcoes: { hash?: string; params?: Record<string
 /** Acrescenta a origem a um link externo (checkout). */
 export function comOrigem(url: string) {
   const u = new URL(url);
-  parametrosDeOrigem().forEach((v, k) => k !== "estado" && !u.searchParams.has(k) && u.searchParams.set(k, v));
+  parametrosDeOrigem().forEach((v, k) => !u.searchParams.has(k) && u.searchParams.set(k, v));
   return u.toString();
 }
 

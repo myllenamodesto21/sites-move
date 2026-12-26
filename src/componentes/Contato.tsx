@@ -15,7 +15,6 @@ export function abrirContato(servico: ServicoId = "geral") {
 const TITULOS: Record<ServicoId, string> = {
   gestao: "Conversar sobre a Gestão de Redes",
   planejamento: "Tirar uma dúvida sobre o Planejamento",
-  "duvida-black": "Tirar uma dúvida sobre a Black",
   jornada: "Conversar sobre a Jornada do Cliente",
   projetos: "Apresentar um projeto",
   geral: "Conversar com a Move",
@@ -93,7 +92,7 @@ export function Contato() {
                   type="radio"
                   name="servico"
                   value={o.id}
-                  checked={servico === o.id || (servico === "duvida-black" && o.id === "planejamento") || (servico === "orcamento" && o.id === "geral")}
+                  checked={servico === o.id || (servico === "orcamento" && o.id === "geral")}
                   onChange={() => setServico(o.id)}
                   className="sr-only"
                 />

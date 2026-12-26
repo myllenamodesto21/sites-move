@@ -16,7 +16,6 @@ export default defineConfig(({ mode }) => ({
         inicio: resolve(__dirname, "index.html"),
         planejamento: resolve(__dirname, "planejamento/index.html"),
         links: resolve(__dirname, "links/index.html"),
-        black: resolve(__dirname, "black/index.html"),
         privacidade: resolve(__dirname, "privacidade/index.html"),
         termos: resolve(__dirname, "termos/index.html"),
         metodo: resolve(__dirname, "metodo/index.html"),
