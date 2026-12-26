@@ -9,6 +9,7 @@ Três rotas independentes no mesmo projeto, com componentes compartilhados:
 | `/links/` | Microsite da bio | `src/paginas/PaginaLinks.tsx` |
 | `/black/` | Atalho que redireciona para `/planejamento/`, preservando a origem | `src/entradas/black.tsx` |
 | `/sob-medida/` | Página de vendas dos sites, catálogos e apps sob medida (HTML, CSS e JS puros, fora do React) | `public/sob-medida/` |
+| `/projeto/` | Briefing personalizado para novos projetos (HTML, CSS e JS puros) | `public/projeto/` |
 
 Stack: Vite + React + TypeScript + Tailwind 4 (mesmas cores, fontes e regras de texto do `sistema-move`). Site estático: publica em qualquer hospedagem, inclusive Vercel.
 
@@ -90,6 +91,22 @@ Cada orçamento é uma página independente (HTML, CSS e JS puros, sem build), p
 - Todo o texto fica no bloco JSON `<script id="proposta">` no fim do `index.html`. Para um novo orçamento, copie a pasta de uma proposta, troque o JSON e as fotos em `img/` (JPG sem texto por cima, na maior resolução disponível).
 - A proposta sempre mostra o valor personalizado. O site oficial não mostra preço de serviço.
 - Ordem das seções: capa, leitura do posicionamento (observado e hipótese), caminho, entregas, etapas, quem faz o quê, investimento e pitch da Gestão.
+
+## 10. Briefing de projetos: `public/projeto/`
+
+Formulário que substitui a reunião inicial de um site ou app (HTML, CSS e JS puros, sem build, com `noindex`). Uma pergunta por tela, esboço do site que se monta com as respostas e envio pelo WhatsApp da Move.
+
+| Endereço | Para quem |
+| --- | --- |
+| `/projeto/leticia-sampaio/`, `/projeto/beatriz/`, `/projeto/pipocaria/` | Versões prontas |
+| `/projeto/` | Versão geral: a primeira pergunta descobre o segmento |
+| `/projeto/montar/` | Uso interno: preenche uma ficha e gera o link personalizado e o convite, sem mexer em código |
+
+- Tudo que muda fica em `public/projeto/js/negocios.js`: fichas (`NEGOCIOS`), paletas, estilos, perguntas gerais (`GERAL`) e de cada segmento (`POR_TIPO`: saúde, moda, comida, serviços).
+- As partes seguem o Método Move: negócio, quem escolhe, posicionamento e só então site, visual e combinado.
+- `semCusto: true` mostra o combinado do portfólio (projeto sem custo em troca de feedback). Com `false`, a tela explica só o processo.
+- Nada é guardado em servidor: as respostas ficam no aparelho da pessoa até o envio. Se a mensagem ficar longa demais para o link do WhatsApp, a página copia tudo e pede para colar na conversa.
+- O link da página montar leva a ficha dentro do endereço. Não coloque nele informação sigilosa.
 
 ## Antes de publicar
 
