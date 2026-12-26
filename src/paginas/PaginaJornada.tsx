@@ -1,16 +1,14 @@
 import type { CSSProperties } from "react";
 import { servicos } from "../config/site";
-import { estadoDaCampanha } from "../lib/campanha";
 import { href } from "../lib/rotas";
 import { registrar } from "../lib/medicao";
-import { Cabecalho, FaixaCampanha, Pagina, Rodape } from "../componentes/Estrutura";
+import { Cabecalho, Pagina, Rodape } from "../componentes/Estrutura";
 import { abrirContato, linkWhatsApp } from "../componentes/Contato";
 import { Seta } from "../componentes/Botao";
 import { FundoGrafismo, TituloCinetico } from "../componentes/Movimento";
 
 /** Jornada do Cliente: página curta, com o caminho dos cinco canais desenhado pela rolagem. */
 
-const estado = estadoDaCampanha();
 const jornada = servicos.find((s) => s.id === "jornada")!;
 
 const PERDAS = [
@@ -54,7 +52,6 @@ export function PaginaJornada() {
 
   return (
     <Pagina>
-      <FaixaCampanha estado={estado} />
       <Cabecalho
         noturno
         acao={{ rotulo: "Conversar", onClick: () => abrirContato("jornada") }}

@@ -593,6 +593,22 @@
   text-decoration: line-through;
   text-decoration-thickness: 2px;
 }
+.cena .riscado::after {
+  content: "";
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 52%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--move-terracota);
+  transform: rotate(-8deg) scaleX(0);
+  transform-origin: left;
+  animation: riscar 0.7s cubic-bezier(0.6, 0, 0.2, 1) 1.2s forwards;
+}
+@keyframes riscar {
+  to { transform: rotate(-8deg) scaleX(1); }
+}
 .cena .assinatura {
   opacity: 0;
   clip-path: inset(0 100% 0 0);
@@ -709,7 +725,7 @@
   }
 }
 
-/* ---------- Black Move: página do Planejamento no escuro ---------- */
+/* ---------- Página do Planejamento no escuro ---------- */
 .noite {
   background: #070b18;
   color-scheme: dark;
@@ -726,39 +742,6 @@
 }
 .holofote-baixo {
   background: radial-gradient(60% 50% at 50% 60%, rgb(26 56 128 / 0.35), transparent 70%);
-}
-.pulso {
-  animation: pulso 1.8s ease-in-out infinite;
-}
-@keyframes pulso {
-  50% { opacity: 0.25; transform: scale(1.8); }
-}
-.riscado {
-  position: relative;
-}
-.riscado::after {
-  content: "";
-  position: absolute;
-  left: -4%;
-  right: -4%;
-  top: 52%;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--move-terracota);
-  transform: rotate(-8deg) scaleX(0);
-  transform-origin: left;
-  animation: riscar 0.7s cubic-bezier(0.6, 0, 0.2, 1) 1.2s forwards;
-}
-@keyframes riscar {
-  to { transform: rotate(-8deg) scaleX(1); }
-}
-.preco-novo {
-  display: inline-block;
-  animation: preco-novo 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 1.55s both;
-  text-shadow: 0 0 60px rgb(236 220 195 / 0.25);
-}
-@keyframes preco-novo {
-  from { opacity: 0; transform: translateY(18px) scale(0.92); filter: blur(6px); }
 }
 
 /* Leque com três peças reais da entrega */
@@ -947,11 +930,11 @@
   .virada .seta-virada { margin: 0 -1.375rem; }
 }
 
-/* A entrega sobre a mesa e o cupom */
+/* A entrega sobre a mesa e o resumo */
 .mesa {
   box-shadow: 0 50px 120px -40px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.08);
 }
-.cupom {
+.resumo-entrega {
   box-shadow: 0 50px 120px -40px rgb(0 0 0 / 0.8);
 }
 .fechamento {
@@ -961,13 +944,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulso, .riscado::after, .preco-novo, .carta { animation: none; }
-  .riscado::after { transform: rotate(-8deg) scaleX(1); }
+  .carta, .cena .riscado::after { animation: none; }
+  .cena .riscado::after { transform: rotate(-8deg) scaleX(1); }
   .frase-dor, .celular-tela { transition: none; }
   .digitando, .cursor, .rolar-feed, .mensagem { animation: none !important; }
 }
 
-/* Botão da Black nos links: uma luz bege gira pela borda, no lugar do antigo selo girando */
+/* Botão do destaque nos links: uma luz bege gira pela borda, no lugar do antigo selo girando */
 .botao-giro {
   position: relative;
   isolation: isolate;

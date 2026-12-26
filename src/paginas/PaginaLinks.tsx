@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { oferta } from "../config/oferta";
 import { contatos } from "../config/site";
-import { dataBrasilia, estadoDaCampanha } from "../lib/campanha";
 import { arquivo, href } from "../lib/rotas";
 import { registrar } from "../lib/medicao";
 import { Pagina } from "../componentes/Estrutura";
@@ -9,9 +8,6 @@ import { abrirContato, linkWhatsApp } from "../componentes/Contato";
 import { Marca } from "../componentes/Marca";
 import { Contagem, FundoGrafismo, Letreiro, MGigante } from "../componentes/Movimento";
 import { Seta } from "../componentes/Botao";
-
-const estado = estadoDaCampanha();
-const c = oferta.campanha;
 
 type Opcao = {
   id: "planejamento" | "gestao" | "jornada" | "projetos";
@@ -85,45 +81,16 @@ function IconeInstagram({ className = "size-5" }: { className?: string }) {
   );
 }
 
-function destaque() {
-  const titulo = "Dois meses sabendo o que postar";
-  const pitch = "A estratégia da sua marca e 24 pautas prontas para gravar, com a Move acompanhando.";
-  if (estado === "ativa")
-    return {
-      selo: c.nomeCurto,
-      etiqueta: `${Math.round((1 - c.preco / oferta.regular.preco) * 100)}% off`,
-      periodo: `${dataBrasilia(c.inicio)} a ${dataBrasilia(c.fim)}`,
-      titulo,
-      texto: pitch,
-      cta: "Garantir o preço da Black",
-    };
-  if (estado === "pre")
-    return {
-      selo: c.nomeCurto,
-      periodo: `${dataBrasilia(c.inicio)} a ${dataBrasilia(c.fim)}`,
-      titulo,
-      texto: pitch,
-      cta: "Ver a oferta da Black",
-    };
-  if (estado === "esgotada")
-    return {
-      selo: `${c.nomeCurto} · agenda preenchida`,
-      titulo: "Quero direção para o meu conteúdo",
-      texto: "A agenda da Black foi preenchida. Veja a entrega e fale sobre a próxima disponibilidade.",
-      cta: "Ver a entrega",
-    };
-  return {
-    selo: oferta.produto,
-    titulo: "Quero direção para produzir meu conteúdo",
-    texto: "Estratégia, 24 pautas e acompanhamento.",
-    cta: "Conhecer o Planejamento",
-  };
-}
+const DESTAQUE = {
+  selo: oferta.produto,
+  titulo: "Quero direção para produzir meu conteúdo",
+  texto: "Estratégia, 24 pautas e acompanhamento.",
+  cta: "Conhecer o Planejamento",
+};
 
 export function PaginaLinks() {
   const [objetivo, setObjetivo] = useState<Opcao["id"] | null>(null);
   const [flutuante, setFlutuante] = useState(false);
-  const d = destaque();
   const escolhido = OPCOES.find((o) => o.id === objetivo);
   const whats = linkWhatsApp("geral");
 
@@ -231,11 +198,11 @@ export function PaginaLinks() {
             ))}
           </dl>
 
-          {/* Destaque da campanha (ou do Planejamento regular) */}
+          {/* Destaque: o Planejamento */}
           <Brilho className="mt-7 rounded-[1.75rem]">
             <a
               href={href("planejamento")}
-              onClick={() => registrar("clique_cta_principal", { pagina: "links", estado })}
+              onClick={() => registrar("clique_cta_principal", { pagina: "links" })}
               className="group relative block overflow-hidden rounded-[1.75rem] bg-azul text-papel transition-transform duration-200 active:scale-[0.99]"
             >
               {/* O M da IDV entra pelo canto de baixo, ao lado do botão, sem cruzar o texto */}
@@ -247,29 +214,15 @@ export function PaginaLinks() {
               />
               <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-20 size-64 rounded-full bg-[radial-gradient(circle,rgb(106_146_193/0.35),transparent_65%)]" />
               <div className="relative p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="rotulo text-bege">{d.selo}</p>
-                  {"etiqueta" in d && d.etiqueta && (
-                    <span className="shrink-0 rounded-full bg-bege px-2.5 py-1 font-titulo text-[0.75rem] font-semibold leading-none text-marinho">{d.etiqueta}</span>
-                  )}
-                </div>
-                <p className="display mt-3 text-balance text-[2.05rem] leading-[1.05]">{d.titulo}</p>
-                <p className="mt-2 text-pretty text-[0.98rem] leading-snug text-papel/80">{d.texto}</p>
+                <p className="rotulo text-bege">{DESTAQUE.selo}</p>
+                <p className="display mt-3 text-balance text-[2.05rem] leading-[1.05]">{DESTAQUE.titulo}</p>
+                <p className="mt-2 text-pretty text-[0.98rem] leading-snug text-papel/80">{DESTAQUE.texto}</p>
                 {/* O botão herda o giro do antigo selo: uma luz bege corre pela borda */}
                 <span className="botao-giro mt-5 flex rounded-full p-[2px]">
                   <span className="relative z-[1] inline-flex min-h-12 w-full items-center justify-between gap-2 rounded-full bg-papel px-5 font-semibold text-azul">
-                    {d.cta} <Seta className="size-4 transition-transform group-hover:translate-x-1" />
+                    {DESTAQUE.cta} <Seta className="size-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </span>
-                {"periodo" in d && d.periodo && (
-                  <div className="mt-4 grid grid-cols-2 divide-x divide-white/15 rounded-2xl bg-white/[0.07] py-2.5 text-center ring-1 ring-white/10">
-                    <p className="px-2">
-                      <span className="block text-[0.68rem] uppercase tracking-[0.12em] text-papel/60">Período</span>
-                      <span className="mt-0.5 block font-titulo text-[1rem] font-semibold tabular-nums">{d.periodo}</span>
-                    </p>
-                    <Contador />
-                  </div>
-                )}
               </div>
             </a>
           </Brilho>
@@ -438,33 +391,5 @@ function Brilho({ children, className = "" }: { children: ReactNode; className?:
     <div ref={ref} onPointerMove={mover} onPointerDown={mover} onPointerLeave={sair} className={`brilho relative ${className}`}>
       {children}
     </div>
-  );
-}
-
-/** Contagem regressiva da campanha, no horário de Brasília. */
-function Contador() {
-  const alvo = estado === "ativa" ? Date.parse(c.fim) : estado === "pre" ? Date.parse(c.inicio) : null;
-  const [agora, setAgora] = useState(() => Date.now());
-  useEffect(() => {
-    if (!alvo) return;
-    const t = setInterval(() => setAgora(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [alvo]);
-  if (!alvo || alvo <= agora) return null;
-  const s = Math.floor((alvo - agora) / 1000);
-  const partes = [
-    { v: Math.floor(s / 86400), r: "dias" },
-    { v: Math.floor((s % 86400) / 3600), r: "horas" },
-    { v: Math.floor((s % 3600) / 60), r: "min" },
-    { v: s % 60, r: "seg" },
-  ];
-  const [d, h, m, seg] = partes.map((p) => String(p.v).padStart(2, "0"));
-  return (
-    <p className="px-2" role="timer" aria-label={`${partes[0].v} dias, ${partes[1].v} horas e ${partes[2].v} minutos`}>
-      <span className="block text-[0.68rem] uppercase tracking-[0.12em] text-papel/60">{estado === "ativa" ? "Termina em" : "Começa em"}</span>
-      <span aria-hidden="true" className="mt-0.5 block font-titulo text-[1rem] font-semibold tabular-nums">
-        {partes[0].v > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m ${seg}s`}
-      </span>
-    </p>
   );
 }

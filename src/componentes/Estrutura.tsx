@@ -1,16 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { EstadoCampanha } from "../config/oferta";
-import { textosDoEstado } from "../config/oferta";
 import { contatos } from "../config/site";
 import { arquivo, href } from "../lib/rotas";
 import { Marca } from "./Marca";
 import { abrirContato, Contato } from "./Contato";
-import { PainelPrevia } from "./PainelPrevia";
 import { useRevelar } from "./Revelar";
 import { useMovimento } from "./Movimento";
 import { Seta } from "./Botao";
 
-/** Moldura comum: pular para o conteúdo, contato e painel da prévia. */
+/** Moldura comum: pular para o conteúdo, movimento e contato. */
 export function Pagina({ children }: { children: ReactNode }) {
   useRevelar();
   useMovimento();
@@ -24,25 +21,7 @@ export function Pagina({ children }: { children: ReactNode }) {
       </a>
       {children}
       <Contato />
-      <PainelPrevia />
     </>
-  );
-}
-
-/** Faixa discreta da campanha, que leva à página do Planejamento. */
-export function FaixaCampanha({ estado }: { estado: EstadoCampanha }) {
-  const texto = textosDoEstado[estado].faixa;
-  if (!texto) return null;
-  return (
-    <a
-      href={href("planejamento")}
-      className="group block bg-marinho text-papel"
-    >
-      <span className="envoltorio flex min-h-11 items-center justify-center gap-2 py-2 text-center text-sm">
-        {texto}
-        <Seta className="size-3.5 shrink-0 transition-transform group-hover:translate-x-1" />
-      </span>
-    </a>
   );
 }
 
@@ -63,8 +42,8 @@ function menuDoSite(): ItemMenu[] {
 /** Qual página do menu está aberta agora, pelo endereço. */
 function paginaAtual() {
   const p = location.pathname.replace(/index\.html$/, "");
-  const achada = ["metodo", "jornada", "planejamento", "black", "links"].find((n) => p.includes(`/${n}/`));
-  return achada === "black" ? "planejamento" : achada ?? "inicio";
+  const achada = ["metodo", "jornada", "planejamento", "links"].find((n) => p.includes(`/${n}/`));
+  return achada ?? "inicio";
 }
 
 export function Cabecalho({
@@ -74,7 +53,7 @@ export function Cabecalho({
 }: {
   /** Antigo menu por seção da página; hoje todas as páginas usam o menu do site. */
   itens?: ItemMenu[];
-  /** Cabeçalho sempre escuro (páginas no clima da Black). */
+  /** Cabeçalho sempre escuro (página do Planejamento). */
   noturno?: boolean;
   acao?: { rotulo: string; onClick: () => void };
   /** Começa transparente sobre uma abertura escura e fica sólido depois da rolagem. */

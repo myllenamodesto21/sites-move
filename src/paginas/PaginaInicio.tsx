@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { contatos, depoimento, type ServicoId } from "../config/site";
-import { estadoDaCampanha } from "../lib/campanha";
 import { arquivo } from "../lib/rotas";
 import { registrar } from "../lib/medicao";
-import { Cabecalho, FaixaCampanha, Pagina, Rodape } from "../componentes/Estrutura";
+import { Cabecalho, Pagina, Rodape } from "../componentes/Estrutura";
 import { Botao, Seta } from "../componentes/Botao";
 import { abrirContato, linkWhatsApp } from "../componentes/Contato";
 import { Faq } from "../componentes/Faq";
@@ -12,7 +11,6 @@ import { CaminhoDoMetodo } from "../componentes/CaminhoDoMetodo";
 import { PitchOrcamento } from "../componentes/PitchOrcamento";
 import { Contagem, FundoGrafismo, Letreiro, MGigante, TextoAceso, TituloCinetico } from "../componentes/Movimento";
 
-const estado = estadoDaCampanha();
 
 /* O ciclo de cada mês, contado pelo que muda para a cliente. */
 const CICLO_GESTAO = [
@@ -36,7 +34,6 @@ export function PaginaInicio() {
   useContatoPelaUrl();
   return (
     <Pagina>
-      <FaixaCampanha estado={estado} />
       <Cabecalho
         sobreEscuro
         acao={{ rotulo: "Conversar com a Move", onClick: () => abrirContato("geral") }}
@@ -382,7 +379,7 @@ function Gestao() {
 function useContatoPelaUrl() {
   useEffect(() => {
     const s = new URLSearchParams(location.search).get("servico") as ServicoId | null;
-    if (s && ["gestao", "jornada", "projetos", "planejamento", "geral", "duvida-black"].includes(s)) {
+    if (s && ["gestao", "jornada", "projetos", "planejamento", "geral"].includes(s)) {
       const t = setTimeout(() => abrirContato(s), 350);
       return () => clearTimeout(t);
     }

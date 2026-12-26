@@ -1,15 +1,13 @@
 import { oferta } from "../config/oferta";
 import { empresa } from "../config/site";
-import { dataBrasilia, emCampanha, estadoDaCampanha, horaBrasilia, reais } from "../lib/campanha";
+import { reais } from "../lib/moeda";
 import { href } from "../lib/rotas";
 import { Bloco, CanaisDeContato, PaginaLegal } from "../componentes/Legal";
 import { Pendente } from "../componentes/Selo";
 
 /** Data da última revisão do texto. Mude junto com qualquer alteração abaixo. */
-const ATUALIZADA_EM = "25/11/2026";
+const ATUALIZADA_EM = "26/12/2026";
 
-const c = oferta.campanha;
-const estado = estadoDaCampanha();
 const linkClasse = "font-semibold text-azul underline underline-offset-4";
 
 export function PaginaTermos() {
@@ -69,17 +67,8 @@ export function PaginaTermos() {
           reunião de briefing realizada.
         </p>
         <p>
-          <strong className="font-semibold text-marinho">Valor:</strong> {reais(oferta.regular.preco)} na condição regular.
-          {c.ativa && emCampanha(estado) && (
-            <>
-              {" "}
-              Na {c.nome}, {reais(c.preco)} para compras feitas de {dataBrasilia(c.inicio)} a {dataBrasilia(c.fim)} até {horaBrasilia(c.fim).replace(":", "h")} (horário de Brasília), enquanto houver agenda disponível.
-            </>
-          )}
+          <strong className="font-semibold text-marinho">Valor:</strong> {reais(oferta.regular.preco)}.
         </p>
-        {c.ativa && emCampanha(estado) && (
-          <p>As vagas da condição especial seguem a ordem de contratação. Quando a agenda lota, a compra pela condição especial é pausada.</p>
-        )}
       </Bloco>
 
       <Bloco titulo="Direito de arrependimento">
