@@ -59,7 +59,7 @@ h1 { font-family: var(--titulo); text-wrap: balance; letter-spacing: -.025em; }
 .botao--linha, .botao--fraco { background: transparent; color: var(--tinta); border-color: var(--linha); }
 
 .acordo { margin-top: 28px; border-top: 1px solid var(--linha); }
-.acordo li { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--linha); }
+.acordo li { display: grid; align-content: start; grid-template-columns: 1fr; gap: 2px; padding: 14px 0; border-bottom: 1px solid var(--linha); }
 .acordo span { color: var(--azul); font-weight: 600; font-size: .92rem; }
 .acordo b { font: 600 1.25rem/1.25 var(--titulo); }
 .acordo p { color: var(--tinta2); font-size: 1rem; }
