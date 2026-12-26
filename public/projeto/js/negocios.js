@@ -1,11 +1,11 @@
 /*
- * BRIEFING DE PROJETOS MOVE: tudo que muda fica neste arquivo.
+ * BRIEFING DE PROJETOS MOVE: as perguntas e os textos que mudam ficam neste arquivo.
  *
- * NEGOCIOS  = uma ficha por negócio (textos, cores do esboço e opções de resposta).
  * GERAL     = perguntas que valem para todos.
  * POR_TIPO  = o que muda em cada segmento.
  *
- * Para um negócio novo sem mexer em código, use a página /projeto/montar/.
+ * A ficha de cada negócio (nome, opções próprias, presente ou não) NÃO fica aqui, porque este
+ * arquivo é público: ela é criada em /gestao/ e só abre pelo link daquele negócio.
  */
 
 const CONTATO = { whatsapp: "559284135839", exibicao: "+55 92 8413-5839" };
@@ -13,60 +13,7 @@ const CONTATO = { whatsapp: "559284135839", exibicao: "+55 92 8413-5839" };
 /* Quanto um projeto como este vai custar. Aparece só para quem recebe o projeto sem custo (semCusto: true). */
 const VALOR = "R$ 1.500";
 
-const NEGOCIOS = {
-  /* Versão geral: a primeira pergunta descobre o tipo do negócio. */
-  geral: { tipo: "", chamada: "", nome: "", projeto: "o seu site", semCusto: false },
-
-  leticia: {
-    tipo: "saude",
-    chamada: "Letícia",
-    nome: "Dra. Letícia Sampaio",
-    projeto: "um site com uma página para cada procedimento, pronta para ser encontrada no Google",
-    semCusto: true,
-    foto: "leticia-sampaio/foto.webp",
-    arte: "curvas",
-    paleta: "nude",
-    opcoes: {
-      itens: ["Preenchimento labial", "Toxina botulínica", "Perfiloplastia", "Preenchimento de olheiras"],
-      gatilho: ["Uma foto em que não se reconheceu", "Um incômodo antigo com o rosto", "Um evento importante chegando", "Os primeiros sinais da idade", "Indicação de uma amiga", "Um resultado ruim em outro lugar"],
-      trava: ["Medo de ficar artificial", "Medo da dor", "Preço", "Não saber em quem confiar", "Vergonha de perguntar", "Achar que ainda não precisa"],
-      paleta: ["nude", "clara", "terrosa"]
-    }
-  },
-
-  beatriz: {
-    tipo: "moda",
-    chamada: "Beatriz",
-    nome: "",
-    projeto: "o site da sua loja de moda praia",
-    semCusto: true,
-    arte: "ondas",
-    paleta: "mar",
-    opcoes: {
-      itens: ["Biquínis", "Maiôs", "Saídas de praia", "Moda praia infantil", "Moda praia masculina", "Acessórios"],
-      paleta: ["mar", "sol", "areia"]
-    }
-  },
-
-  pipocaria: {
-    tipo: "comida",
-    chamada: "",
-    nome: "",
-    projeto: "um site imersivo para a sua pipocaria gourmet",
-    semCusto: true,
-    arte: "pipoca",
-    paleta: "caramelo",
-    opcoes: {
-      itens: ["Pipocas doces", "Pipocas salgadas", "Caixas para presente", "Festas e eventos", "Combos"],
-      gatilho: ["Filme ou série em casa", "Vontade de um doce no fim do dia", "Crianças pedindo", "Visita chegando", "Um presente ou lembrancinha", "Festa ou aniversário"],
-      expansao: ["Vender mais no condomínio", "Chegar a outros condomínios e bairros", "Festas e eventos", "Presentes e empresas", "Um ponto físico"],
-      paleta: ["caramelo", "cinema", "chocolate"],
-      cena: ["O milho estourando", "O caramelo escorrendo", "Uma sessão de cinema", "Quero que a Move me surpreenda"]
-    }
-  }
-};
-
-/* Ponto de partida de cada tipo de negócio (usado pela versão geral e pela página montar). */
+/* Ponto de partida de cada tipo de negócio (usado pelo formulário e pela gestão). */
 const TIPOS = {
   saude:    { rotulo: "Saúde e estética",       arte: "curvas", paleta: "clara",    paletas: ["clara", "nude", "terrosa"] },
   moda:     { rotulo: "Loja e moda",            arte: "ondas",  paleta: "areia",    paletas: ["areia", "mar", "sol"] },
