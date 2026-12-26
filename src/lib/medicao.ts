@@ -5,7 +5,6 @@
 type Evento =
   | "clique_cta_principal"
   | "abrir_amostra"
-  | "inicio_checkout"
   | "abrir_contato"
   | "abrir_whatsapp"
   | "escolher_objetivo";

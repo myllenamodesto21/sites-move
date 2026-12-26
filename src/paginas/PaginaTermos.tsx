@@ -47,11 +47,11 @@ export function PaginaTermos() {
 
       <Bloco titulo="Planejamento Estratégico">
         <p>
-          O {oferta.produto} é contratado direto pela{" "}
+          O {oferta.produto} é apresentado na{" "}
           <a className={linkClasse} href={href("planejamento")}>
             página do serviço
-          </a>
-          , com pagamento na plataforma de checkout indicada nela. {oferta.pagamento}
+          </a>{" "}
+          e contratado com a Move pelo WhatsApp. {oferta.pagamento}
         </p>
         <p>O que está incluído:</p>
         <ul>
@@ -73,10 +73,10 @@ export function PaginaTermos() {
 
       <Bloco titulo="Direito de arrependimento">
         <p>
-          Em compras feitas pelo site, você pode desistir em até 7 dias corridos a partir da contratação, com devolução integral do valor pago, como prevê o
+          Em contratações feitas a distância, como pelo site ou pelo WhatsApp, você pode desistir em até 7 dias corridos a partir da contratação, com devolução integral do valor pago, como prevê o
           artigo 49 do Código de Defesa do Consumidor. Basta avisar a Move por um dos canais de atendimento.
         </p>
-        <p>A devolução é feita pelo mesmo meio de pagamento, conforme as regras da plataforma de checkout e da operadora do cartão.</p>
+        <p>A devolução é feita pelo mesmo meio de pagamento, conforme as regras da instituição de pagamento usada.</p>
       </Bloco>
 
       <Bloco titulo="Gestão de Redes e demais serviços">

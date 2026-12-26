@@ -25,10 +25,11 @@ export const contatos = {
 };
 
 /** Identificadores usados em links (?servico=) e nas mensagens. */
-export type ServicoId = "planejamento" | "gestao" | "jornada" | "projetos" | "geral" | "orcamento";
+export type ServicoId = "planejamento" | "gestao" | "jornada" | "projetos" | "geral" | "orcamento" | "contratar";
 
 export const mensagensWhatsApp: Record<ServicoId, string> = {
   planejamento: "Olá, Move! Tenho uma dúvida sobre o Planejamento Estratégico.",
+  contratar: "Olá, Move! Quero contratar o Planejamento Estratégico.",
   gestao: "Olá, Move! Quero entender a gestão das redes do meu negócio.",
   jornada: "Olá, Move! Quero organizar meus canais e o caminho até o atendimento.",
   projetos: "Olá, Move! Tenho um projeto específico (site, identidade, carrossel ou edição) para avaliar.",
@@ -37,7 +38,7 @@ export const mensagensWhatsApp: Record<ServicoId, string> = {
 };
 
 export type Servico = {
-  id: Exclude<ServicoId, "geral">;
+  id: Exclude<ServicoId, "geral" | "contratar">;
   nome: string;
   resumo: string;
   paraQuem: string;
@@ -73,7 +74,7 @@ export const servicos: Servico[] = [
     resumo: "Consultoria para você ou sua equipe executarem o conteúdo com direção.",
     paraQuem: "Para quem quer continuar produzindo, com estratégia e textos prontos para executar.",
     entrega: ["Diagnóstico e briefing de 60 min", "Estratégia pelo Método Move", "24 pautas escritas para oito semanas", "Acompanhamento por dois meses"],
-    comoContratar: "Contratação direta pela página, com pagamento no checkout.",
+    comoContratar: "Contratação direta com a Move, pelo WhatsApp.",
     cta: "Conhecer o Planejamento",
     destino: "pagina",
   },

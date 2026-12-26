@@ -184,7 +184,7 @@ export function PaginaPlanejamento() {
             <div className="envoltorio grid gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
               <div data-revelar>
                 <p className="rotulo text-bege">Dúvidas</p>
-                <h2 className="display mt-4 text-[2.2rem] md:text-[2.8rem]">Antes de garantir a sua.</h2>
+                <h2 className="display mt-4 text-[2.2rem] md:text-[2.8rem]">Antes de contratar.</h2>
               </div>
               <Faq itens={perguntas()} escuro />
             </div>
@@ -385,7 +385,7 @@ function ResumoDaEntrega() {
 /* ---------- Como funciona ---------- */
 
 const PASSOS = [
-  { t: "Garanta a sua", d: "Conclua o pagamento no checkout." },
+  { t: "Chame a Move", d: "Contrate pelo WhatsApp e combine a forma de pagamento." },
   { t: "Conte o seu negócio", d: "Responda ao formulário e participe do briefing de uma hora." },
   { t: "Receba a direção", d: "Estratégia e 24 pautas apresentadas numa reunião de 30 minutos." },
   { t: "Coloque em prática", d: "Execute com acompanhamento pelo WhatsApp durante os dois meses." },
@@ -411,10 +411,10 @@ function perguntas(): Pergunta[] {
     { p: "Como funciona o acompanhamento?", r: "Pelo WhatsApp durante os dois meses de execução do calendário, para orientar a aplicação da entrega." },
     {
       p: "Posso parcelar?",
-      r: "Sim. O pagamento é por Pix ou cartão. O valor total com as condições do parcelamento aparece no checkout antes de você concluir.",
+      r: "As condições de pagamento são combinadas com você no WhatsApp, antes de fechar.",
     },
     { p: "Existe garantia de seguidores ou vendas?", r: "A entrega é de estratégia e orientação. Resultados dependem também da execução, da oferta, do atendimento e do contexto do negócio." },
-    { p: "Posso desistir?", r: "Sim. Em compras pelo site, você tem 7 dias corridos para desistir, com devolução integral, como prevê o Código de Defesa do Consumidor." },
+    { p: "Posso desistir?", r: "Sim. Em contratações a distância, como pelo WhatsApp, você tem 7 dias corridos para desistir, com devolução integral, como prevê o Código de Defesa do Consumidor." },
   ];
 }
 
