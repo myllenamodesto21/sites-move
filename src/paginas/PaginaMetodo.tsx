@@ -1,9 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { servicos } from "../config/site";
-import { estadoDaCampanha } from "../lib/campanha";
 import { href } from "../lib/rotas";
 import { registrar } from "../lib/medicao";
-import { Cabecalho, FaixaCampanha, Pagina, Rodape } from "../componentes/Estrutura";
+import { Cabecalho, Pagina, Rodape } from "../componentes/Estrutura";
 import { abrirContato } from "../componentes/Contato";
 import { Seta } from "../componentes/Botao";
 import { FundoGrafismo, TituloCinetico } from "../componentes/Movimento";
@@ -13,7 +12,6 @@ import { FundoGrafismo, TituloCinetico } from "../componentes/Movimento";
  * por entrega. No computador, os cartões se empilham na rolagem só com CSS (sticky); no celular, que tem cartões mais altos que a tela, eles seguem em lista para o botão de cada um nunca ficar escondido.
  */
 
-const estado = estadoDaCampanha();
 
 const PRINCIPIOS = [
   {
@@ -64,7 +62,7 @@ const ENTREGAS: Entrega[] = [
     cor: "bg-bege text-marinho",
     acao: (
       <a href={href("planejamento")} onClick={() => registrar("clique_cta_principal", { pagina: "metodo" })} className={`${botao} bg-marinho text-papel`}>
-        {estado === "ativa" ? "Ver a condição da Black" : "Conhecer o Planejamento"} <Seta />
+        Conhecer o Planejamento <Seta />
       </a>
     ),
   },
@@ -93,7 +91,6 @@ const ENTREGAS: Entrega[] = [
 export function PaginaMetodo() {
   return (
     <Pagina>
-      <FaixaCampanha estado={estado} />
       <Cabecalho
         noturno
         acao={{ rotulo: "Conversar", onClick: () => abrirContato("geral") }}

@@ -5,9 +5,9 @@ Três rotas independentes no mesmo projeto, com componentes compartilhados:
 | Rota | Página | Arquivo principal |
 | --- | --- | --- |
 | `/` | Site oficial (carro-chefe: Gestão de Redes) | `src/paginas/PaginaInicio.tsx` |
-| `/planejamento/` | Página de vendas do Planejamento (Black e regular na mesma URL) | `src/paginas/planejamento/PaginaPlanejamento.tsx` |
+| `/planejamento/` | Página de vendas do Planejamento | `src/paginas/planejamento/PaginaPlanejamento.tsx` |
 | `/links/` | Microsite da bio | `src/paginas/PaginaLinks.tsx` |
-| `/black/` | Atalho que redireciona para `/planejamento/`, preservando a origem | `src/entradas/black.tsx` |
+| `/black/` | Endereço antigo: redireciona para `/planejamento/` | `vercel.json` |
 | `/sob-medida/` | Página de vendas dos sites, catálogos e apps sob medida (HTML, CSS e JS puros, fora do React) | `public/sob-medida/` |
 | `/projeto/` | Briefing personalizado para novos projetos (HTML, CSS e JS puros) | `public/projeto/` |
 
@@ -20,28 +20,14 @@ npm run build          # produção, em dist/
 npm run build:previa   # prévia com caminhos relativos, em dist-previa/
 ```
 
-## 1. Oferta, preços e datas: `src/config/oferta.ts`
+## 1. Oferta e preço: `src/config/oferta.ts`
 
-- `regular.preco` e `regular.checkout`: preço e link do produto regular.
-- `campanha.preco`, `campanha.inicio`, `campanha.fim`: condição da Black. Datas sempre com `-03:00` (horário de Brasília, o único que aparece nos sites). O início atual é 26/11 à 0h e o fim é 04/12 às 23h59. Ao mudar o início, mude também os textos de `estados.pre`.
-- `campanha.checkout`: link do produto da Black.
-- `campanha.agendaEsgotada: true` pausa a compra e troca o botão por contato.
-- `campanha.ativa: false` desliga toda comunicação de campanha.
-- `equipe.texto`: texto do bloco da equipe. `equipe.repasse.confirmado: true` mostra a regra do repasse (só enquanto a Black estiver ativa).
+- `regular.preco`: preço mostrado na página.
+- `pagamento`: frase sobre a forma de pagamento.
+- `equipe.texto`: texto do bloco da equipe.
 - `entrega`, `papelMove`, `papelCliente`, `prazo`: escopo exibido na página.
 
-A página escolhe o estado sozinha pelo horário de Brasília:
-
-| Estado | Quando | O que muda |
-| --- | --- | --- |
-| Antes | antes de `inicio` | Anuncia a data de abertura, sem venda |
-| Black | entre `inicio` e `fim` | R$ 1.000, prazo, botão de compra da Black |
-| Agenda preenchida | `agendaEsgotada: true` | Sem compra, botão de contato |
-| Depois | após `fim` | Some toda menção à Black; R$ 1.800 e checkout regular |
-
-O site oficial (faixa no topo) e a bio (card de destaque) seguem o mesmo estado.
-
-Sem link de checkout, o botão aparece desativado com o aviso "Configuração pendente". Nenhum link falso é criado.
+Não há checkout no site: os botões de contratar abrem o WhatsApp com a mensagem `contratar`, de `mensagensWhatsApp` em `src/config/site.ts`.
 
 ## 2. Contatos e serviços: `src/config/site.ts`
 
@@ -50,7 +36,6 @@ Sem link de checkout, o botão aparece desativado com o aviso "Configuração pe
 - `mensagensWhatsApp`: mensagem pronta de cada serviço.
 - `servicos`: textos de cada serviço no site oficial.
 - `depoimento`: vídeo da Dra. Tayssa (fica oculto até `ativo: true` com arquivo e legenda).
-- `previa.permitirSimulacao`: liga sozinha só no build de prévia (`npm run build:previa`). No site publicado (`npm run build`, o que a Vercel roda) não há simulação pela URL nem botão "Prévia".
 
 ## 3. Imagens: `src/config/site.ts` → `imagens`
 
@@ -69,11 +54,11 @@ Cada espaço tem um código (A01 foto da Andreza, A13 apresentação, A14 equipe
 
 ## 6. Origem do visitante
 
-Parâmetros `utm_*`, `fbclid`, `gclid`, `ref` e `origem` são preservados entre bio, site e oferta (e guardados na visita), seguem para o checkout e entram na mensagem do WhatsApp como "(origem: ...)".
+Parâmetros `utm_*`, `fbclid`, `gclid`, `ref` e `origem` são preservados entre bio, site e oferta (e guardados na visita) e entram na mensagem do WhatsApp como "(origem: ...)".
 
 ## 7. Sites, catálogos e apps sob medida: `public/sob-medida/`
 
-Página independente (HTML, CSS e JS puros, sem build), copiada como está para `dist/sob-medida/`. Não cita campanha nem desconto: serve para mandar a qualquer empresa.
+Página independente (HTML, CSS e JS puros, sem build), copiada como está para `dist/sob-medida/`. Serve para mandar a qualquer empresa.
 
 - Tudo que muda fica em `public/sob-medida/js/config.js`: WhatsApp, mensagem padrão, pacotes, cases, perguntas frequentes e Instagram. Sem prazo nem mensalidade na página: o prazo vem na proposta e o projeto não tem mensalidade. Campo entre colchetes, como `"[PRAZO]"`, fica escondido no site até ser preenchido.
 - Cada botão abre o WhatsApp com uma mensagem pronta (geral, por nicho no `data-wa-msg` do `index.html`, por pacote e por dúvida). A origem do visitante (`origem`, `utm_source` ou `ref`) entra no fim como "(origem: ...)". Para saber quem veio de qual envio, mande o link com a origem, por exemplo `moveagencia.com.br/sob-medida/?origem=condominio`.
@@ -82,7 +67,7 @@ Página independente (HTML, CSS e JS puros, sem build), copiada como está para 
 
 ## 8. Eventos de conversão
 
-`src/lib/medicao.ts` envia eventos para `window.dataLayer` somente se uma ferramenta de análise for instalada: clique no CTA principal, abertura de amostra, início de checkout, abertura de contato, abertura do WhatsApp e escolha de objetivo na bio.
+`src/lib/medicao.ts` envia eventos para `window.dataLayer` somente se uma ferramenta de análise for instalada: clique no CTA principal, abertura de amostra, abertura de contato, abertura do WhatsApp e escolha de objetivo na bio.
 
 ## 9. Propostas personalizadas: `public/propostas/<cliente>/`
 
@@ -110,11 +95,10 @@ Formulário que substitui a reunião inicial de um site ou app (HTML, CSS e JS p
 
 ## Antes de publicar
 
-- [ ] Checkout da Black e regular, WhatsApp, Instagram, privacidade e termos preenchidos
+- [ ] WhatsApp, Instagram, privacidade e termos preenchidos
 - [ ] Autorização da Andreza e imagens reais nos espaços reservados
-- [ ] Texto da equipe revisado; repasse confirmado ou mantido oculto
+- [ ] Texto da equipe revisado
 - [ ] Descrições dos quatro pilares do Método Move validadas (`PILARES` em `PaginaInicio.tsx`)
-- [ ] Testes de compra aprovada, pendente e recusada no checkout, sem compra real
 
 ## Direção de arte e movimento
 
@@ -124,4 +108,4 @@ Formulário que substitui a reunião inicial de um site ou app (HTML, CSS e JS p
 
 ## Publicação
 
-O repositório `myllenamodesto21/sites-move` está ligado à Vercel: cada envio para a `main` publica o site. A Vercel roda `npm run build` e serve a pasta `dist`. Checkout na Eduzz (o mesmo link para o preço regular e a Black; o desconto da Black entra pelo cupom `campanha.cupom`). Testes de navegação em `testes/fluxos.cjs` (rodam sobre o build de prévia servido em http://localhost:8765/a/b/site/).
+O repositório `myllenamodesto21/sites-move` está ligado à Vercel: cada envio para a `main` publica o site. A Vercel roda `npm run build` e serve a pasta `dist`. Testes de navegação em `testes/fluxos.cjs` (rodam sobre o build de prévia servido em http://localhost:8765/a/b/site/).

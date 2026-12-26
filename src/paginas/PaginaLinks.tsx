@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { oferta } from "../config/oferta";
+import { useEffect, useRef, useState } from "react";
 import { contatos } from "../config/site";
-import { dataBrasilia, estadoDaCampanha } from "../lib/campanha";
 import { arquivo, href } from "../lib/rotas";
 import { registrar } from "../lib/medicao";
 import { Pagina } from "../componentes/Estrutura";
@@ -9,9 +7,6 @@ import { abrirContato, linkWhatsApp } from "../componentes/Contato";
 import { Marca } from "../componentes/Marca";
 import { Contagem, FundoGrafismo, Letreiro, MGigante } from "../componentes/Movimento";
 import { Seta } from "../componentes/Botao";
-
-const estado = estadoDaCampanha();
-const c = oferta.campanha;
 
 type Opcao = {
   id: "planejamento" | "gestao" | "jornada" | "projetos";
@@ -22,16 +17,8 @@ type Opcao = {
   icone: string;
 };
 
-/** Os quatro caminhos da Move, que são também as opções do briefing. */
+/** Os quatro caminhos da Move, que são também as opções do briefing. A Gestão, carro-chefe, vem primeiro, com um destaque discreto. */
 const OPCOES: Opcao[] = [
-  {
-    id: "planejamento",
-    pedido: "Organizar meu conteúdo",
-    servico: "Planejamento Estratégico",
-    texto: "Estratégia e 24 pautas escritas para você produzir com direção, com acompanhamento por dois meses.",
-    cta: "Ver o Planejamento",
-    icone: "M5 4.5h14v15H5z M8.5 9h7 M8.5 12.5h7 M8.5 16h4",
-  },
   {
     id: "gestao",
     pedido: "Delegar minhas redes",
@@ -39,6 +26,14 @@ const OPCOES: Opcao[] = [
     texto: "A Move cuida da estratégia, do calendário, da produção e da publicação, todo mês.",
     cta: "Conversar sobre a gestão",
     icone: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M12 8v4l2.8 2",
+  },
+  {
+    id: "planejamento",
+    pedido: "Organizar meu conteúdo",
+    servico: "Planejamento Estratégico",
+    texto: "Estratégia e 24 pautas escritas para você produzir com direção, com acompanhamento por dois meses.",
+    cta: "Ver o Planejamento",
+    icone: "M5 4.5h14v15H5z M8.5 9h7 M8.5 12.5h7 M8.5 16h4",
   },
   {
     id: "jornada",
@@ -85,45 +80,19 @@ function IconeInstagram({ className = "size-5" }: { className?: string }) {
   );
 }
 
-function destaque() {
-  const titulo = "Dois meses sabendo o que postar";
-  const pitch = "A estratégia da sua marca e 24 pautas prontas para gravar, com a Move acompanhando.";
-  if (estado === "ativa")
-    return {
-      selo: c.nomeCurto,
-      etiqueta: `${Math.round((1 - c.preco / oferta.regular.preco) * 100)}% off`,
-      periodo: `${dataBrasilia(c.inicio)} a ${dataBrasilia(c.fim)}`,
-      titulo,
-      texto: pitch,
-      cta: "Garantir o preço da Black",
-    };
-  if (estado === "pre")
-    return {
-      selo: c.nomeCurto,
-      periodo: `${dataBrasilia(c.inicio)} a ${dataBrasilia(c.fim)}`,
-      titulo,
-      texto: pitch,
-      cta: "Ver a oferta da Black",
-    };
-  if (estado === "esgotada")
-    return {
-      selo: `${c.nomeCurto} · agenda preenchida`,
-      titulo: "Quero direção para o meu conteúdo",
-      texto: "A agenda da Black foi preenchida. Veja a entrega e fale sobre a próxima disponibilidade.",
-      cta: "Ver a entrega",
-    };
-  return {
-    selo: oferta.produto,
-    titulo: "Quero direção para produzir meu conteúdo",
-    texto: "Estratégia, 24 pautas e acompanhamento.",
-    cta: "Conhecer o Planejamento",
-  };
+/** A bolinha que marca a opção escolhida no briefing. */
+function Escolha({ className }: { className: string }) {
+  return (
+    <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center rounded-full ring-1 transition-colors group-aria-pressed:bg-azul group-aria-pressed:ring-azul ${className}`}>
+      <span className="size-1.5 scale-0 rounded-full bg-papel transition-transform group-aria-pressed:scale-100" />
+    </span>
+  );
 }
 
 export function PaginaLinks() {
   const [objetivo, setObjetivo] = useState<Opcao["id"] | null>(null);
+  const resposta = useRef<HTMLDivElement>(null);
   const [flutuante, setFlutuante] = useState(false);
-  const d = destaque();
   const escolhido = OPCOES.find((o) => o.id === objetivo);
   const whats = linkWhatsApp("geral");
 
@@ -139,6 +108,10 @@ export function PaginaLinks() {
     setObjetivo(novo);
     if (novo) registrar("escolher_objetivo", { objetivo: id });
   };
+  // A resposta aparece abaixo das opções: leva a pessoa até ela.
+  useEffect(() => {
+    if (objetivo) resposta.current?.scrollIntoView({ block: "center", behavior: reduzido() ? "auto" : "smooth" });
+  }, [objetivo]);
   const seguir = (o: Opcao) => {
     if (o.id === "planejamento" || o.id === "jornada") {
       location.href = href(o.id);
@@ -231,51 +204,26 @@ export function PaginaLinks() {
             ))}
           </dl>
 
-          {/* Destaque da campanha (ou do Planejamento regular) */}
-          <Brilho className="mt-7 rounded-[1.75rem]">
+          {/* Convite para conhecer a Move, solto no fundo claro, com um botão só */}
+          <section aria-labelledby="titulo-move" className="mt-11 text-center" data-revelar>
+            <p className="rotulo text-azul">A Move</p>
+            <h2 id="titulo-move" className="display mx-auto mt-3 max-w-[16ch] text-[2.1rem] leading-[1.04]">
+              O melhor do seu negócio, <span className="manuscrita pr-1.5 text-[1.2em] text-azul">visível</span> antes da contratação.
+            </h2>
+            <p className="mx-auto mt-4 max-w-[34ch] text-suave">
+              Estratégia, conteúdo e canais pensados pelo mesmo método, com a Move por perto. Por isso quem entra fica anos.
+            </p>
             <a
-              href={href("planejamento")}
-              onClick={() => registrar("clique_cta_principal", { pagina: "links", estado })}
-              className="group relative block overflow-hidden rounded-[1.75rem] bg-azul text-papel transition-transform duration-200 active:scale-[0.99]"
+              href={href("metodo")}
+              onClick={() => registrar("clique_cta_principal", { pagina: "links", lugar: "topo" })}
+              className="group mt-7 inline-flex min-h-14 items-center gap-2 rounded-full bg-marinho px-7 font-semibold text-papel transition-transform active:scale-[0.98]"
             >
-              {/* O M da IDV entra pelo canto de baixo, ao lado do botão, sem cruzar o texto */}
-              <img
-                src={arquivo("marca/m-inteiro-realce.webp")}
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-8 -right-6 h-[8rem] w-auto max-w-none transition-transform duration-700 group-hover:-translate-y-1 group-hover:rotate-[-3deg]"
-              />
-              <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-20 size-64 rounded-full bg-[radial-gradient(circle,rgb(106_146_193/0.35),transparent_65%)]" />
-              <div className="relative p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="rotulo text-bege">{d.selo}</p>
-                  {"etiqueta" in d && d.etiqueta && (
-                    <span className="shrink-0 rounded-full bg-bege px-2.5 py-1 font-titulo text-[0.75rem] font-semibold leading-none text-marinho">{d.etiqueta}</span>
-                  )}
-                </div>
-                <p className="display mt-3 text-balance text-[2.05rem] leading-[1.05]">{d.titulo}</p>
-                <p className="mt-2 text-pretty text-[0.98rem] leading-snug text-papel/80">{d.texto}</p>
-                {/* O botão herda o giro do antigo selo: uma luz bege corre pela borda */}
-                <span className="botao-giro mt-5 flex rounded-full p-[2px]">
-                  <span className="relative z-[1] inline-flex min-h-12 w-full items-center justify-between gap-2 rounded-full bg-papel px-5 font-semibold text-azul">
-                    {d.cta} <Seta className="size-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </span>
-                {"periodo" in d && d.periodo && (
-                  <div className="mt-4 grid grid-cols-2 divide-x divide-white/15 rounded-2xl bg-white/[0.07] py-2.5 text-center ring-1 ring-white/10">
-                    <p className="px-2">
-                      <span className="block text-[0.68rem] uppercase tracking-[0.12em] text-papel/60">Período</span>
-                      <span className="mt-0.5 block font-titulo text-[1rem] font-semibold tabular-nums">{d.periodo}</span>
-                    </p>
-                    <Contador />
-                  </div>
-                )}
-              </div>
+              Quero conhecer a Move <Seta className="size-4 transition-transform group-hover:translate-x-1" />
             </a>
-          </Brilho>
+          </section>
 
           {/* Briefing de 10 segundos: as opções são os próprios caminhos */}
-          <section aria-labelledby="titulo-briefing" className="escuro relative mt-8 overflow-hidden rounded-[1.75rem] bg-marinho p-5 text-papel md:p-6">
+          <section aria-labelledby="titulo-briefing" className="escuro relative mt-12 overflow-hidden rounded-[1.75rem] bg-marinho p-5 text-papel md:p-6">
             <FundoGrafismo tom="azul" tamanho="620px" posicao="100% 0%" forca={0} mascara="radial-gradient(55% 45% at 100% 0%, #000 30%, transparent 80%)" />
             <div className="relative">
               <p className="rotulo text-bege/80">Briefing de 10 segundos</p>
@@ -283,33 +231,32 @@ export function PaginaLinks() {
                 O que você quer resolver agora?
               </h2>
               <div role="group" aria-labelledby="titulo-briefing" className="mt-5 grid grid-cols-2 gap-2.5">
-                {OPCOES.map((o, i) => (
+                {OPCOES.map((o) => (
                   <button
                     key={o.id}
                     type="button"
                     aria-pressed={objetivo === o.id}
                     onClick={() => escolher(o.id)}
-                    className="opcao-briefing group relative flex min-h-[8.5rem] flex-col justify-start gap-4 rounded-[1.25rem] p-4 text-left ring-1 ring-white/12 transition-[background-color,color,transform,box-shadow] duration-300 active:scale-[0.98] aria-pressed:bg-papel aria-pressed:text-marinho aria-pressed:ring-papel"
-                    style={{ ["--atraso" as string]: `${i * 70}ms` }}
+                    className={`group relative flex min-h-[8.5rem] flex-col justify-start gap-4 rounded-[1.25rem] p-4 text-left ring-1 transition-[background-color,color,transform,box-shadow] duration-300 active:scale-[0.98] aria-pressed:bg-papel aria-pressed:text-marinho aria-pressed:ring-papel ${
+                      o.id === "gestao" ? "bg-gradient-to-br from-azul to-azul/40 ring-bege/70 aria-pressed:bg-none" : "ring-white/12"
+                    }`}
                   >
                     <span className="flex items-center justify-between">
-                      <span className="grid size-10 place-items-center rounded-full bg-white/[0.08] text-bege transition-colors group-aria-pressed:bg-azul group-aria-pressed:text-papel">
+                      <span className={`grid size-10 place-items-center rounded-full transition-colors group-aria-pressed:bg-azul group-aria-pressed:text-papel ${o.id === "gestao" ? "bg-bege text-marinho" : "bg-white/[0.08] text-bege"}`}>
                         <IconeTraco d={o.icone} />
                       </span>
-                      <span aria-hidden="true" className="grid size-5 place-items-center rounded-full ring-1 ring-white/25 transition-colors group-aria-pressed:bg-azul group-aria-pressed:ring-azul">
-                        <span className="size-1.5 scale-0 rounded-full bg-papel transition-transform group-aria-pressed:scale-100" />
-                      </span>
+                      <Escolha className={o.id === "gestao" ? "ring-bege/60" : "ring-white/25"} />
                     </span>
                     <span>
                       <span className="display block text-[1.05rem] leading-tight">{o.pedido}</span>
-                      <span className="mt-1 block text-[0.78rem] text-papel/55 group-aria-pressed:text-marinho/60">{o.servico}</span>
+                      <span className={`mt-1 block text-[0.78rem] ${o.id === "gestao" ? "text-bege" : "text-papel/55"} group-aria-pressed:text-marinho/60`}>{o.servico}</span>
                     </span>
                   </button>
                 ))}
               </div>
 
               {/* Resposta do briefing */}
-              <div aria-live="polite" className="mt-3">
+              <div ref={resposta} aria-live="polite" className="mt-3">
                 {escolhido ? (
                   <div key={escolhido.id} className="entrar relative overflow-hidden rounded-[1.25rem] bg-bege p-5 text-marinho">
                     <p className="rotulo text-azul">Seu caminho</p>
@@ -319,7 +266,7 @@ export function PaginaLinks() {
                       <button
                         type="button"
                         onClick={() => seguir(escolhido)}
-                        className="inline-flex min-h-12 w-full items-center justify-between gap-2 rounded-full bg-azul px-5 font-semibold text-papel transition-transform active:scale-[0.98]"
+                        className="inline-flex min-h-12 w-full items-center justify-between gap-2 rounded-full bg-azul px-5 text-left text-[0.95rem] font-semibold text-papel transition-transform active:scale-[0.98]"
                       >
                         {escolhido.cta} <Seta className="size-4" />
                       </button>
@@ -344,24 +291,6 @@ export function PaginaLinks() {
                 )}
               </div>
             </div>
-          </section>
-
-          {/* Fechamento: um pitch da Move inteira e um botão só */}
-          <section aria-labelledby="titulo-move" className="mt-14 text-center" data-revelar>
-            <p className="rotulo text-azul">A Move</p>
-            <h2 id="titulo-move" className="display mx-auto mt-3 max-w-[16ch] text-[2.1rem] leading-[1.04]">
-              O melhor do seu negócio, <span className="manuscrita pr-1.5 text-[1.2em] text-azul">visível</span> antes da contratação.
-            </h2>
-            <p className="mx-auto mt-4 max-w-[34ch] text-suave">
-              Estratégia, conteúdo e canais pensados pelo mesmo método, com a Move por perto. Por isso quem entra fica anos.
-            </p>
-            <a
-              href={href("metodo")}
-              onClick={() => registrar("clique_cta_principal", { pagina: "links", lugar: "fechamento" })}
-              className="group mt-7 inline-flex min-h-14 items-center gap-2 rounded-full bg-marinho px-7 font-semibold text-papel transition-transform active:scale-[0.98]"
-            >
-              Quero conhecer a Move <Seta className="size-4 transition-transform group-hover:translate-x-1" />
-            </a>
           </section>
 
           <Letreiro
@@ -411,60 +340,3 @@ export function PaginaLinks() {
 }
 
 const reduzido = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Luz que acompanha o dedo ou o mouse, com uma leve inclinação no computador. */
-function Brilho({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const mover = (e: PointerEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el || reduzido()) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--x", `${(x * 100).toFixed(1)}%`);
-    el.style.setProperty("--y", `${(y * 100).toFixed(1)}%`);
-    if (e.pointerType === "mouse") {
-      el.style.setProperty("--rx", `${((0.5 - y) * 5).toFixed(2)}deg`);
-      el.style.setProperty("--ry", `${((x - 0.5) * 5).toFixed(2)}deg`);
-    }
-  };
-  const sair = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
-  };
-  return (
-    <div ref={ref} onPointerMove={mover} onPointerDown={mover} onPointerLeave={sair} className={`brilho relative ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-/** Contagem regressiva da campanha, no horário de Brasília. */
-function Contador() {
-  const alvo = estado === "ativa" ? Date.parse(c.fim) : estado === "pre" ? Date.parse(c.inicio) : null;
-  const [agora, setAgora] = useState(() => Date.now());
-  useEffect(() => {
-    if (!alvo) return;
-    const t = setInterval(() => setAgora(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [alvo]);
-  if (!alvo || alvo <= agora) return null;
-  const s = Math.floor((alvo - agora) / 1000);
-  const partes = [
-    { v: Math.floor(s / 86400), r: "dias" },
-    { v: Math.floor((s % 86400) / 3600), r: "horas" },
-    { v: Math.floor((s % 3600) / 60), r: "min" },
-    { v: s % 60, r: "seg" },
-  ];
-  const [d, h, m, seg] = partes.map((p) => String(p.v).padStart(2, "0"));
-  return (
-    <p className="px-2" role="timer" aria-label={`${partes[0].v} dias, ${partes[1].v} horas e ${partes[2].v} minutos`}>
-      <span className="block text-[0.68rem] uppercase tracking-[0.12em] text-papel/60">{estado === "ativa" ? "Termina em" : "Começa em"}</span>
-      <span aria-hidden="true" className="mt-0.5 block font-titulo text-[1rem] font-semibold tabular-nums">
-        {partes[0].v > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m ${seg}s`}
-      </span>
-    </p>
-  );
-}

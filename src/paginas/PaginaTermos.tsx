@@ -1,15 +1,13 @@
 import { oferta } from "../config/oferta";
 import { empresa } from "../config/site";
-import { dataBrasilia, emCampanha, estadoDaCampanha, horaBrasilia, reais } from "../lib/campanha";
+import { reais } from "../lib/moeda";
 import { href } from "../lib/rotas";
 import { Bloco, CanaisDeContato, PaginaLegal } from "../componentes/Legal";
 import { Pendente } from "../componentes/Selo";
 
 /** Data da última revisão do texto. Mude junto com qualquer alteração abaixo. */
-const ATUALIZADA_EM = "25/11/2026";
+const ATUALIZADA_EM = "26/12/2026";
 
-const c = oferta.campanha;
-const estado = estadoDaCampanha();
 const linkClasse = "font-semibold text-azul underline underline-offset-4";
 
 export function PaginaTermos() {
@@ -49,11 +47,11 @@ export function PaginaTermos() {
 
       <Bloco titulo="Planejamento Estratégico">
         <p>
-          O {oferta.produto} é contratado direto pela{" "}
+          O {oferta.produto} é apresentado na{" "}
           <a className={linkClasse} href={href("planejamento")}>
             página do serviço
-          </a>
-          , com pagamento na plataforma de checkout indicada nela. {oferta.pagamento}
+          </a>{" "}
+          e contratado com a Move pelo WhatsApp. {oferta.pagamento}
         </p>
         <p>O que está incluído:</p>
         <ul>
@@ -69,25 +67,16 @@ export function PaginaTermos() {
           reunião de briefing realizada.
         </p>
         <p>
-          <strong className="font-semibold text-marinho">Valor:</strong> {reais(oferta.regular.preco)} na condição regular.
-          {c.ativa && emCampanha(estado) && (
-            <>
-              {" "}
-              Na {c.nome}, {reais(c.preco)} para compras feitas de {dataBrasilia(c.inicio)} a {dataBrasilia(c.fim)} até {horaBrasilia(c.fim).replace(":", "h")} (horário de Brasília), enquanto houver agenda disponível.
-            </>
-          )}
+          <strong className="font-semibold text-marinho">Valor:</strong> {reais(oferta.regular.preco)}.
         </p>
-        {c.ativa && emCampanha(estado) && (
-          <p>As vagas da condição especial seguem a ordem de contratação. Quando a agenda lota, a compra pela condição especial é pausada.</p>
-        )}
       </Bloco>
 
       <Bloco titulo="Direito de arrependimento">
         <p>
-          Em compras feitas pelo site, você pode desistir em até 7 dias corridos a partir da contratação, com devolução integral do valor pago, como prevê o
+          Em contratações feitas a distância, como pelo site ou pelo WhatsApp, você pode desistir em até 7 dias corridos a partir da contratação, com devolução integral do valor pago, como prevê o
           artigo 49 do Código de Defesa do Consumidor. Basta avisar a Move por um dos canais de atendimento.
         </p>
-        <p>A devolução é feita pelo mesmo meio de pagamento, conforme as regras da plataforma de checkout e da operadora do cartão.</p>
+        <p>A devolução é feita pelo mesmo meio de pagamento, conforme as regras da instituição de pagamento usada.</p>
       </Bloco>
 
       <Bloco titulo="Gestão de Redes e demais serviços">

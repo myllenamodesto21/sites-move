@@ -1,6 +1,6 @@
 /**
  * DADOS GERAIS DOS TRÊS SITES
- * Contatos, serviços, imagens e opções da prévia.
+ * Contatos, serviços e imagens.
  * Deixe `null` o que ainda não foi confirmado: o site mostra
  * "configuração pendente" em vez de inventar um link.
  */
@@ -25,11 +25,11 @@ export const contatos = {
 };
 
 /** Identificadores usados em links (?servico=) e nas mensagens. */
-export type ServicoId = "planejamento" | "gestao" | "jornada" | "projetos" | "duvida-black" | "geral" | "orcamento";
+export type ServicoId = "planejamento" | "gestao" | "jornada" | "projetos" | "geral" | "orcamento" | "contratar";
 
 export const mensagensWhatsApp: Record<ServicoId, string> = {
   planejamento: "Olá, Move! Tenho uma dúvida sobre o Planejamento Estratégico.",
-  "duvida-black": "Olá, Move! Vim pela Black do Planejamento e tenho uma dúvida.",
+  contratar: "Olá, Move! Quero contratar o Planejamento Estratégico.",
   gestao: "Olá, Move! Quero entender a gestão das redes do meu negócio.",
   jornada: "Olá, Move! Quero organizar meus canais e o caminho até o atendimento.",
   projetos: "Olá, Move! Tenho um projeto específico (site, identidade, carrossel ou edição) para avaliar.",
@@ -38,7 +38,7 @@ export const mensagensWhatsApp: Record<ServicoId, string> = {
 };
 
 export type Servico = {
-  id: Exclude<ServicoId, "duvida-black" | "geral">;
+  id: Exclude<ServicoId, "geral" | "contratar">;
   nome: string;
   resumo: string;
   paraQuem: string;
@@ -74,7 +74,7 @@ export const servicos: Servico[] = [
     resumo: "Consultoria para você ou sua equipe executarem o conteúdo com direção.",
     paraQuem: "Para quem quer continuar produzindo, com estratégia e textos prontos para executar.",
     entrega: ["Diagnóstico e briefing de 60 min", "Estratégia pelo Método Move", "24 pautas escritas para oito semanas", "Acompanhamento por dois meses"],
-    comoContratar: "Contratação direta pela página, com pagamento no checkout.",
+    comoContratar: "Contratação direta com a Move, pelo WhatsApp.",
     cta: "Conhecer o Planejamento",
     destino: "pagina",
   },
@@ -163,9 +163,4 @@ export const depoimento = {
   video: null as string | null,
   capa: null as string | null,
   legendas: null as string | null,
-};
-
-/** Opções da prévia de revisão. A simulação (?estado=) e o botão "Prévia" só existem no build de prévia, nunca no site publicado. */
-export const previa = {
-  permitirSimulacao: import.meta.env.MODE === "previa",
 };

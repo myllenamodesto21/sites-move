@@ -1,9 +1,9 @@
 /**
  * Endereços entre as três páginas, preservando a origem do visitante
- * (utm_*, fbclid, gclid, ref, origem) do Instagram até o contato ou checkout.
+ * (utm_*, fbclid, gclid, ref, origem) do Instagram até o contato.
  */
 const PREVIA = import.meta.env.MODE === "previa";
-const CHAVES = /^(utm_[a-z]+|fbclid|gclid|ref|origem|estado)$/;
+const CHAVES = /^(utm_[a-z]+|fbclid|gclid|ref|origem)$/;
 const MEMORIA = "move-origem";
 
 export type Rota = "inicio" | "planejamento" | "links" | "privacidade" | "termos" | "metodo" | "jornada" | "sobMedida";
@@ -15,11 +15,11 @@ export function parametrosDeOrigem(): URLSearchParams {
   const origem = new URLSearchParams();
   atuais.forEach((v, k) => CHAVES.test(k) && origem.set(k, v));
   try {
-    if ([...origem.keys()].some((k) => k !== "estado")) {
+    if ([...origem.keys()].length) {
       sessionStorage.setItem(MEMORIA, origem.toString());
     } else {
       const guardada = new URLSearchParams(sessionStorage.getItem(MEMORIA) ?? "");
-      guardada.forEach((v, k) => !origem.has(k) && k !== "estado" && origem.set(k, v));
+      guardada.forEach((v, k) => !origem.has(k) && origem.set(k, v));
     }
   } catch {
     /* navegação privada: segue só com a URL */
@@ -37,13 +37,6 @@ export function href(rota: Rota, opcoes: { hash?: string; params?: Record<string
   Object.entries(opcoes.params ?? {}).forEach(([k, v]) => q.set(k, v));
   const s = q.toString();
   return `${base}${s ? `?${s}` : ""}${opcoes.hash ? `#${opcoes.hash}` : ""}`;
-}
-
-/** Acrescenta a origem a um link externo (checkout). */
-export function comOrigem(url: string) {
-  const u = new URL(url);
-  parametrosDeOrigem().forEach((v, k) => k !== "estado" && !u.searchParams.has(k) && u.searchParams.set(k, v));
-  return u.toString();
 }
 
 /** Caminho de um arquivo de /public (logos, imagens), válido na prévia e em produção. */
