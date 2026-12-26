@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { contatos } from "../config/site";
 import { arquivo, href } from "../lib/rotas";
 import { registrar } from "../lib/medicao";
@@ -17,7 +17,7 @@ type Opcao = {
   icone: string;
 };
 
-/** Os quatro caminhos da Move, que são também as opções do briefing. A Gestão, carro-chefe, vem primeiro e em destaque. */
+/** Os quatro caminhos da Move, que são também as opções do briefing. A Gestão, carro-chefe, vem primeiro, com um destaque discreto. */
 const OPCOES: Opcao[] = [
   {
     id: "gestao",
@@ -204,86 +204,55 @@ export function PaginaLinks() {
             ))}
           </dl>
 
-          {/* Destaque: conhecer a Move inteira */}
-          <Brilho className="mt-7 rounded-[1.75rem]">
+          {/* Convite para conhecer a Move, solto no fundo claro, com um botão só */}
+          <section aria-labelledby="titulo-move" className="mt-11 text-center" data-revelar>
+            <p className="rotulo text-azul">A Move</p>
+            <h2 id="titulo-move" className="display mx-auto mt-3 max-w-[16ch] text-[2.1rem] leading-[1.04]">
+              O melhor do seu negócio, <span className="manuscrita pr-1.5 text-[1.2em] text-azul">visível</span> antes da contratação.
+            </h2>
+            <p className="mx-auto mt-4 max-w-[34ch] text-suave">
+              Estratégia, conteúdo e canais pensados pelo mesmo método, com a Move por perto. Por isso quem entra fica anos.
+            </p>
             <a
               href={href("metodo")}
-              onClick={() => registrar("clique_cta_principal", { pagina: "links", lugar: "destaque" })}
-              className="group relative block overflow-hidden rounded-[1.75rem] bg-azul text-papel transition-transform duration-200 active:scale-[0.99]"
+              onClick={() => registrar("clique_cta_principal", { pagina: "links", lugar: "topo" })}
+              className="group mt-7 inline-flex min-h-14 items-center gap-2 rounded-full bg-marinho px-7 font-semibold text-papel transition-transform active:scale-[0.98]"
             >
-              {/* O M da IDV entra pelo canto de baixo, ao lado do botão, sem cruzar o texto */}
-              <img
-                src={arquivo("marca/m-inteiro-realce.webp")}
-                alt=""
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-8 -right-6 h-[8rem] w-auto max-w-none transition-transform duration-700 group-hover:-translate-y-1 group-hover:rotate-[-3deg]"
-              />
-              <span aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-20 size-64 rounded-full bg-[radial-gradient(circle,rgb(106_146_193/0.35),transparent_65%)]" />
-              <div className="relative p-5">
-                <p className="rotulo text-bege">A Move</p>
-                <h2 className="display mt-3 max-w-[15ch] text-[2.05rem] leading-[1.05]">
-                  O melhor do seu negócio, <span className="manuscrita pr-1.5 text-[1.2em] text-bege">visível</span> antes da contratação.
-                </h2>
-                <p className="mt-2 text-pretty text-[0.98rem] leading-snug text-papel/80">Estratégia, conteúdo e canais pensados pelo mesmo método, com a Move por perto. Por isso quem entra fica anos.</p>
-                {/* O botão herda o giro do antigo selo: uma luz bege corre pela borda */}
-                <span className="botao-giro mt-5 flex rounded-full p-[2px]">
-                  <span className="relative z-[1] inline-flex min-h-12 w-full items-center justify-between gap-2 rounded-full bg-papel px-5 font-semibold text-azul">
-                    Quero conhecer a Move <Seta className="size-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </span>
-              </div>
+              Quero conhecer a Move <Seta className="size-4 transition-transform group-hover:translate-x-1" />
             </a>
-          </Brilho>
+          </section>
 
           {/* Briefing de 10 segundos: as opções são os próprios caminhos */}
-          <section aria-labelledby="titulo-briefing" className="escuro relative mt-8 overflow-hidden rounded-[1.75rem] bg-marinho p-5 text-papel md:p-6">
+          <section aria-labelledby="titulo-briefing" className="escuro relative mt-12 overflow-hidden rounded-[1.75rem] bg-marinho p-5 text-papel md:p-6">
             <FundoGrafismo tom="azul" tamanho="620px" posicao="100% 0%" forca={0} mascara="radial-gradient(55% 45% at 100% 0%, #000 30%, transparent 80%)" />
             <div className="relative">
               <p className="rotulo text-bege/80">Briefing de 10 segundos</p>
               <h2 id="titulo-briefing" className="display mt-2 max-w-[16ch] text-[1.6rem] leading-[1.08]">
                 O que você quer resolver agora?
               </h2>
-              <div role="group" aria-labelledby="titulo-briefing" className="mt-5 flex flex-col gap-2.5">
-                {OPCOES.map((o) =>
-                  o.id === "gestao" ? (
-                    <button
-                      key={o.id}
-                      type="button"
-                      aria-pressed={objetivo === o.id}
-                      onClick={() => escolher(o.id)}
-                      className="group relative flex flex-col gap-5 rounded-[1.25rem] bg-bege p-5 text-left text-marinho shadow-[0_22px_50px_-22px_rgba(236,220,195,0.6)] transition-[background-color,transform] duration-300 active:scale-[0.98] aria-pressed:bg-papel"
-                    >
-                      <span className="flex items-center justify-between">
-                        <span className="grid size-12 place-items-center rounded-full bg-azul text-papel">
-                          <IconeTraco d={o.icone} className="size-6" />
-                        </span>
-                        <Escolha className="ring-marinho/30" />
-                      </span>
-                      <span>
-                        <span className="rotulo block text-azul">{o.servico}</span>
-                        <span className="display mt-1.5 block text-[1.7rem] leading-[1.05]">{o.pedido}</span>
-                        <span className="mt-2 block text-[0.95rem] leading-snug text-marinho/75">Conteúdo com a sua cara, todo mês, com a Move cuidando da estratégia à publicação.</span>
-                      </span>
-                    </button>
-                  ) : (
-                    <button
-                      key={o.id}
-                      type="button"
-                      aria-pressed={objetivo === o.id}
-                      onClick={() => escolher(o.id)}
-                      className="group relative flex min-h-16 items-center gap-3.5 rounded-[1.25rem] px-4 py-3 text-left ring-1 ring-white/12 transition-[background-color,color,transform,box-shadow] duration-300 active:scale-[0.98] aria-pressed:bg-papel aria-pressed:text-marinho aria-pressed:ring-papel"
-                    >
-                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.08] text-bege transition-colors group-aria-pressed:bg-azul group-aria-pressed:text-papel">
+              <div role="group" aria-labelledby="titulo-briefing" className="mt-5 grid grid-cols-2 gap-2.5">
+                {OPCOES.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    aria-pressed={objetivo === o.id}
+                    onClick={() => escolher(o.id)}
+                    className={`group relative flex min-h-[8.5rem] flex-col justify-start gap-4 rounded-[1.25rem] p-4 text-left ring-1 transition-[background-color,color,transform,box-shadow] duration-300 active:scale-[0.98] aria-pressed:bg-papel aria-pressed:text-marinho aria-pressed:ring-papel ${
+                      o.id === "gestao" ? "bg-gradient-to-br from-azul to-azul/40 ring-bege/70 aria-pressed:bg-none" : "ring-white/12"
+                    }`}
+                  >
+                    <span className="flex items-center justify-between">
+                      <span className={`grid size-10 place-items-center rounded-full transition-colors group-aria-pressed:bg-azul group-aria-pressed:text-papel ${o.id === "gestao" ? "bg-bege text-marinho" : "bg-white/[0.08] text-bege"}`}>
                         <IconeTraco d={o.icone} />
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="display block text-[1.05rem] leading-tight">{o.pedido}</span>
-                        <span className="mt-0.5 block text-[0.78rem] text-papel/60 group-aria-pressed:text-marinho/60">{o.servico}</span>
-                      </span>
-                      <Escolha className="ring-white/25" />
-                    </button>
-                  ),
-                )}
+                      <Escolha className={o.id === "gestao" ? "ring-bege/60" : "ring-white/25"} />
+                    </span>
+                    <span>
+                      <span className="display block text-[1.05rem] leading-tight">{o.pedido}</span>
+                      <span className={`mt-1 block text-[0.78rem] ${o.id === "gestao" ? "text-bege" : "text-papel/55"} group-aria-pressed:text-marinho/60`}>{o.servico}</span>
+                    </span>
+                  </button>
+                ))}
               </div>
 
               {/* Resposta do briefing */}
@@ -371,32 +340,3 @@ export function PaginaLinks() {
 }
 
 const reduzido = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Luz que acompanha o dedo ou o mouse, com uma leve inclinação no computador. */
-function Brilho({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const mover = (e: PointerEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el || reduzido()) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--x", `${(x * 100).toFixed(1)}%`);
-    el.style.setProperty("--y", `${(y * 100).toFixed(1)}%`);
-    if (e.pointerType === "mouse") {
-      el.style.setProperty("--rx", `${((0.5 - y) * 5).toFixed(2)}deg`);
-      el.style.setProperty("--ry", `${((x - 0.5) * 5).toFixed(2)}deg`);
-    }
-  };
-  const sair = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
-  };
-  return (
-    <div ref={ref} onPointerMove={mover} onPointerDown={mover} onPointerLeave={sair} className={`brilho relative ${className}`}>
-      {children}
-    </div>
-  );
-}

@@ -9,6 +9,8 @@ const ok=(c,m)=>{console.log((c?'OK   ':'FALHA')+' '+m); if(!c) process.exitCode
   await p.goto(B+'links/index.html?utm_source=instagram&utm_medium=bio');
   ok(await p.locator('text=Conhecer o Planejamento').count()===0&&await p.locator('a:has-text("Quero conhecer a Move")').count()===1,'bio: conhecer a Move no lugar do Planejamento');
   ok((await p.locator('[role=group] button').first().textContent()).includes('Gestão de Redes'),'bio: Gestão vem primeiro na escolha');
+  const [conhecer,servicos]=await p.evaluate(()=>['titulo-move','titulo-briefing'].map(i=>document.getElementById(i).getBoundingClientRect().top));
+  ok(conhecer<servicos,'bio: convite da Move acima da escolha do serviço');
   await p.click('button:has-text("Organizar meu conteúdo")');
   await p.click('button:has-text("Ver o Planejamento")');
   await p.waitForURL(/planejamento/);

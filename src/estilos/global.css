@@ -380,26 +380,7 @@
   }
 }
 
-/* Bio: luz que segue o dedo, inclinação leve, cartão que vira e barra de montagem. */
-.brilho {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.15, 1);
-}
-.brilho::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s;
-  background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / 0.22), transparent 60%);
-  mix-blend-mode: soft-light;
-}
-.brilho:hover::after,
-.brilho:active::after {
-  opacity: 1;
-}
+/* Bio: cartão que vira e barra de montagem. */
 .virar {
   perspective: 1200px;
 }
@@ -432,9 +413,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .brilho {
-    transform: none;
-  }
   .virar-miolo {
     transition: none;
   }
@@ -948,36 +926,6 @@
   .cena .riscado::after { transform: rotate(-8deg) scaleX(1); }
   .frase-dor, .celular-tela { transition: none; }
   .digitando, .cursor, .rolar-feed, .mensagem { animation: none !important; }
-}
-
-/* Botão do destaque nos links: uma luz bege gira pela borda, no lugar do antigo selo girando */
-.botao-giro {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: rgb(236 220 195 / 0.35);
-}
-.botao-giro::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(140%, 26rem);
-  aspect-ratio: 1;
-  background: conic-gradient(from 0deg, transparent 0 62%, var(--color-bege) 80%, #fff 86%, transparent 94%);
-  transform: translate(-50%, -50%);
-  animation: giro-borda 3.2s linear infinite;
-}
-@keyframes giro-borda {
-  to {
-    transform: translate(-50%, -50%) rotate(1turn);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .botao-giro::before {
-    animation: none;
-    display: none;
-  }
 }
 
 /* A textura da abertura da Gestão some aos poucos embaixo, sem degrau para o bloco seguinte */
