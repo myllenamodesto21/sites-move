@@ -80,7 +80,7 @@ Página independente (HTML, CSS e JS puros, sem build), copiada como está para 
 Páginas em HTML, CSS e JS puros, sem build e com `noindex`. Sem o código do link, o formulário e o orçamento não mostram nada. O fim `.previa` abre sem contar visita nem gravar.
 
 - **Os dados não ficam aqui.** Este repositório é público: nunca coloque nele nome de cliente, respostas, valores ou links privados. Tudo fica no banco do Sistema Move, e o `vercel.json` encaminha `/api/site/visitante/` e `/api/site/gestao/` para lá. As rotas e as regras estão no repositório `sistema-move` (`src/app/api/site/` e a migração `gestao_do_site`).
-- **Perguntas do formulário:** `public/projeto/js/negocios.js` (gerais em `GERAL`, de cada segmento em `POR_TIPO`). O valor de referência dos projetos de presente é a constante `VALOR`.
+- **Perguntas do formulário:** `public/projeto/js/negocios.js` (gerais em `GERAL`, de cada segmento em `POR_TIPO`). Só entra o que o cliente sabe responder: posicionamento fica em duas perguntas, e tom de voz, cores e estilo são trabalho da Move. O formato `info` só explica (domínio, cadastro das peças) e não conta como pergunta. O valor de referência dos projetos de presente é a constante `VALOR`.
 - **Texto de partida e campos do orçamento, e lista de sites:** `public/gestao/modelo-orcamento.js`. Campo novo no orçamento também entra em `public/orcamento/orcamento.js`.
 - Teste das três páginas, com um servidor de mentira: `node testes/gestao.cjs`.
 
