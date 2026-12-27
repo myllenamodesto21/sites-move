@@ -1,4 +1,4 @@
-/* Esboço do site: um celular que se monta conforme as respostas. Só usa textContent para o que a pessoa digita. */
+/* Desenho da abertura: um celular com o site de exemplo, no visual da ficha do negócio. */
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -20,24 +20,24 @@ function svg(tag, atributos, pai) {
 const ARTES = {
   curvas(s) {
     for (let i = 0; i < 9; i++) {
-      svg("path", { class: "traco", d: `M${-20 + i * 9} 230 C ${60 + i * 12} ${190 - i * 6}, ${40 + i * 16} ${90 - i * 4}, ${190 + i * 13} ${-10 + i * 5}`, style: `--i:${i}` }, s);
+      svg("path", { class: "traco", d: `M${-20 + i * 9} 230 C ${60 + i * 12} ${190 - i * 6}, ${40 + i * 16} ${90 - i * 4}, ${190 + i * 13} ${-10 + i * 5}` }, s);
     }
-    svg("circle", { class: "c3 respira", cx: 226, cy: 150, r: 46 }, s);
+    svg("circle", { class: "c3", cx: 226, cy: 150, r: 46 }, s);
     svg("circle", { class: "c4", cx: 248, cy: 172, r: 34 }, s);
   },
   ondas(s) {
-    svg("circle", { class: "c3 respira", cx: 214, cy: 74, r: 38 }, s);
+    svg("circle", { class: "c3", cx: 214, cy: 74, r: 38 }, s);
     [["c4", 118, 0], ["c2 meia", 148, 1], ["c4", 174, 2]].forEach(([classe, y, i]) => {
       let d = `M-300 ${y}`;
       for (let x = -300; x < 600; x += 100) d += ` q 25 -20 50 0 t 50 0`;
-      svg("path", { class: `${classe} onda`, d: `${d} V240 H-300 Z`, style: `--i:${i}` }, s);
+      svg("path", { class: `${classe}`, d: `${d} V240 H-300 Z` }, s);
     });
   },
   pipoca(s) {
     svg("rect", { class: "c4", width: 300, height: 230 }, s);
     const pipoca = (x, y, e, i) => {
       const fora = svg("g", { transform: `translate(${x} ${y}) scale(${e})` }, s);
-      const g = svg("g", { class: "estoura", style: `--i:${i}` }, fora);
+      const g = svg("g", { class: "pipoca" }, fora);
       [[-11, -4, 12], [9, -9, 13], [12, 8, 11], [-6, 10, 12], [0, 0, 12]].forEach(([cx, cy, r]) => svg("circle", { class: "milho", cx, cy, r }, g));
       svg("path", { class: "casca", d: "M-6 3 q 6 7 13 -1 q -5 -4 -13 1z" }, g);
     };
@@ -47,62 +47,45 @@ const ARTES = {
     [[92, 146, .72], [122, 138, .85], [154, 144, .8], [184, 136, .82], [210, 146, .7]].forEach(([x, y, e], i) => pipoca(x, y, e, i + 7));
   },
   formas(s) {
-    svg("circle", { class: "c3 respira", cx: 206, cy: 84, r: 54 }, s);
+    svg("circle", { class: "c3", cx: 206, cy: 84, r: 54 }, s);
     svg("rect", { class: "c4", x: 62, y: 112, width: 104, height: 130, rx: 52 }, s);
     svg("path", { class: "c3", d: "M170 240 a56 56 0 0 1 112 0 Z" }, s);
     svg("circle", { class: "traco", cx: 114, cy: 74, r: 30 }, s);
   }
 };
 
-class Esboco {
-  constructor() {
-    this.raiz = el("div", "esboco");
-    this.raiz.setAttribute("aria-hidden", "true");
-    this.tela = el("div", "esboco__tela");
-    this.raiz.append(this.tela);
-    this.anterior = {};
+/* Imagem parada da abertura. dados: { nome, arte, foto, paleta, itens[] } */
+function desenharEsboco(d) {
+  const raiz = el("div", "esboco"), tela = el("div", "esboco__tela");
+  raiz.setAttribute("aria-hidden", "true");
+  PALETAS[d.paleta].cores.forEach((c, i) => raiz.style.setProperty(`--c${i + 1}`, c));
+
+  const topo = el("div", "es-topo");
+  topo.append(el("b", "es-nome", d.nome), el("i", "es-menu"));
+
+  const heroi = el("div", "es-heroi");
+  if (d.foto) {
+    const f = el("img", "es-foto");
+    f.src = d.foto;
+    f.alt = "";
+    heroi.append(f);
+  } else {
+    const s = svg("svg", { viewBox: "0 0 300 230", class: "es-arte", preserveAspectRatio: "xMidYMax slice" });
+    (ARTES[d.arte] || ARTES.formas)(s);
+    heroi.append(s);
   }
 
-  /* dados: { nome, arte, foto, paleta, titulo, acao, itens[] } */
-  desenhar(d) {
-    const cores = PALETAS[d.paleta].cores;
-    cores.forEach((c, i) => this.raiz.style.setProperty(`--c${i + 1}`, c));
-    const novo = (chave, valor) => {
-      const mudou = JSON.stringify(this.anterior[chave]) !== JSON.stringify(valor);
-      this.anterior[chave] = valor;
-      return mudou ? " novo" : "";
-    };
+  const texto = el("div", "es-texto");
+  texto.append(el("p", "es-titulo", "O seu site começa aqui."), el("span", "es-botao", "Chamar no WhatsApp"));
 
-    const topo = el("div", "es-topo");
-    topo.append(d.nome ? el("b", "es-nome" + novo("nome", d.nome), d.nome) : el("span", "vazio vazio--nome"), el("i", "es-menu"));
-
-    const heroi = el("div", "es-heroi");
-    if (d.foto) {
-      const f = el("img", "es-foto");
-      f.src = d.foto;
-      f.alt = "";
-      heroi.append(f);
-    } else {
-      const s = svg("svg", { viewBox: "0 0 300 230", class: "es-arte", preserveAspectRatio: "xMidYMax slice" });
-      (ARTES[d.arte] || ARTES.formas)(s);
-      heroi.append(s);
-    }
-
-    const texto = el("div", "es-texto");
-    if (d.titulo) texto.append(el("p", "es-titulo" + novo("titulo", d.titulo), d.titulo));
-    else texto.append(el("span", "vazio vazio--titulo"), el("span", "vazio vazio--titulo curto"));
-    texto.append(d.acao ? el("span", "es-botao" + novo("acao", d.acao), d.acao) : el("span", "vazio vazio--botao"));
-
-    const grade = el("div", "es-grade");
-    const mudouItens = novo("itens", d.itens);
-    const itens = d.itens.slice(0, 4);
-    for (let i = 0; i < 4; i++) {
-      const c = el("div", itens[i] ? "es-cartao" + mudouItens : "es-cartao es-cartao--vazio");
-      c.style.setProperty("--i", i);
-      if (itens[i]) c.append(el("span", "", i === 3 && d.itens.length > 4 ? `e mais ${d.itens.length - 3}` : itens[i]));
-      grade.append(c);
-    }
-
-    this.tela.replaceChildren(topo, heroi, texto, grade);
+  const grade = el("div", "es-grade");
+  for (let i = 0; i < 4; i++) {
+    const c = el("div", "es-cartao");
+    if (d.itens[i]) c.append(el("span", "", d.itens[i]));
+    grade.append(c);
   }
+
+  tela.append(topo, heroi, texto, grade);
+  raiz.append(tela);
+  return raiz;
 }
