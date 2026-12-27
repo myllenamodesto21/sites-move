@@ -1,8 +1,8 @@
-/* Briefing de projetos Move: uma pergunta por tela, esboço ao vivo e respostas salvas no link privado do negócio. */
+/* Briefing de projetos Move: uma pergunta por tela e respostas salvas no link privado do negócio. */
 
 const Briefing = (() => {
   const API = "/api/site/visitante/";
-  let negocio, chave, base, respostas, passos, atual, esboco, cartaz, app, relogio;
+  let negocio, chave, base, respostas, passos, atual, app, relogio;
   let token, previa, versao, enviado; // versao: a última gravada no servidor
 
   /* ---------- Ficha do negócio ---------- */
@@ -79,7 +79,6 @@ const Briefing = (() => {
 
   function respondida(p) {
     const x = r(p.id);
-    if (x.audio) return true;
     if (p.f === "texto" || p.f === "longo") return !!(x.v || "").trim();
     return escolhidos(p.id).length > 0;
   }
@@ -90,7 +89,6 @@ const Briefing = (() => {
 
   function mostrar(p) {
     const x = r(p.id);
-    if (x.audio) return x.v && x.v.trim() ? `${x.v.trim()} (completa por áudio)` : "Vai responder por áudio";
     if (p.f === "texto" || p.f === "longo") return (x.v || "").trim();
     return escolhidos(p.id).join(", ");
   }
@@ -155,26 +153,7 @@ const Briefing = (() => {
     }
     respostas[p.id] = { ...r(p.id), ...mudanca };
     guardar();
-    desenharEsboco();
   }
-
-  /* ---------- Esboço ---------- */
-
-  function dadosDoEsboco() {
-    const t = TIPOS[tipoAtual()] || TIPOS.servicos;
-    return {
-      nome: (r("nome").v || negocio.nome || "").trim(),
-      arte: negocio.arte || t.arte,
-      foto: negocio.foto ? base + negocio.foto : "",
-      paleta: negocio.paleta || t.paleta,
-      titulo: ["definicao", "experiencia"].some(id => r(id).audio || (r(id).v || "").trim()) ? "O texto que a Move vai criar com você entra aqui." : "",
-      acao: (r("whatsapp").v || "").trim() ? "Chamar no WhatsApp" : "",
-      // Sem pergunta sobre os itens, valem os que já estão na ficha.
-      itens: passos.some(p => p.id === "itens") ? escolhidos("itens") : (negocio.opcoes.itens || [])
-    };
-  }
-
-  function desenharEsboco() { esboco.desenhar(dadosDoEsboco()); }
 
   /* ---------- Mensagem ---------- */
 
@@ -233,17 +212,6 @@ const Briefing = (() => {
       if (e.key === "Enter" && !e.isComposing && (p.f === "texto" || e.ctrlKey || e.metaKey)) { e.preventDefault(); avancar(); }
     });
     caixa.append(t);
-    if (p.audio) {
-      const a = el("button", "audio");
-      a.type = "button";
-      const pintar = () => {
-        a.setAttribute("aria-pressed", String(!!r(p.id).audio));
-        a.textContent = r(p.id).audio ? "Combinado, você manda o áudio no final" : "Prefiro responder por áudio";
-      };
-      pintar();
-      a.addEventListener("click", () => { responder(p, { audio: !r(p.id).audio }); pintar(); atualizarAvancar(p); });
-      caixa.append(a);
-    }
     requestAnimationFrame(crescer);
     return caixa;
   }
@@ -474,14 +442,12 @@ const Briefing = (() => {
       tela.append(acoes, lista);
     } else {
       fase = "fim";
-      const audios = passos.filter(p => visivel(p) && r(p.id).audio);
       tela.append(
         titulo("Recebemos as suas respostas.", "gigante"),
         el("p", "apoio", "Agradecemos por contar tanto do seu negócio. Vamos estudar cada resposta e chamar você para o próximo passo."),
         el("p", "apoio", "Enquanto isso, mande para a gente pelo WhatsApp:")
       );
       const ul = el("ul", "lembretes");
-      audios.forEach(p => ul.append(el("li", "", `O áudio sobre: ${p.t}`)));
       ul.append(el("li", "", "O logo, as fotos e o que mais você já tiver pronto"));
       const a = el("a", "botao", "Abrir o WhatsApp");
       a.href = zap(`Oi, Move! Respondi o formulário do site (${(r("nome").v || negocio.nome || "").trim()}). Vou mandar os materiais por aqui.`);
@@ -497,9 +463,7 @@ const Briefing = (() => {
     app.progresso.hidden = atual < 0 || atual > total;
     app.barra.style.transform = `scaleX(${total ? Math.max(0, atual) / total : 0})`;
     app.barra.parentElement.setAttribute("aria-valuenow", String(total ? Math.round((Math.max(0, atual) / total) * 100) : 0));
-    app.mini.hidden = atual < 0 || atual > total;
     if (passos[atual]) atualizarAvancar(passos[atual]);
-    desenharEsboco();
   }
 
   let voltarPara = null; // tela em que a pessoa parou na visita anterior
@@ -554,19 +518,20 @@ const Briefing = (() => {
         <div class="progresso" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100"><i></i></div>
       </header>
       <main class="palco"></main>
-      <aside class="vitrine"><p class="vitrine__nota">Esboço ilustrativo. O site final é criado a partir das suas respostas.</p></aside>
-      <button class="mini" type="button" hidden aria-label="Ver o esboço do site"><span>Ver esboço</span></button>`;
+      <aside class="vitrine"><p class="vitrine__nota">Imagem ilustrativa. O seu site é criado a partir das suas respostas.</p></aside>`;
     const q = s => raiz.querySelector(s);
-    app = { palco: q(".palco"), voltar: q(".voltar"), progresso: q(".progresso"), barra: q(".progresso i"), mini: q(".mini"), vitrine: q(".vitrine"), salvo: q(".salvo") };
+    app = { palco: q(".palco"), voltar: q(".voltar"), progresso: q(".progresso"), barra: q(".progresso i"), salvo: q(".salvo") };
     if (previa) avisarSalvo("Prévia: nada é gravado");
-    esboco = new Esboco();
-    app.vitrine.prepend(esboco.raiz);
+    q(".vitrine").prepend(desenharEsboco({
+      nome: negocio.nome || "O seu negócio",
+      arte: negocio.arte || (TIPOS[negocio.tipo] || TIPOS.servicos).arte,
+      foto: negocio.foto ? base + negocio.foto : "",
+      paleta: negocio.paleta || (TIPOS[negocio.tipo] || TIPOS.servicos).paleta,
+      itens: negocio.opcoes.itens || []
+    }));
 
     app.voltar.addEventListener("click", () => ir(atual - 1));
-    cartaz = aberto => { document.documentElement.toggleAttribute("data-esboco", aberto); app.mini.firstChild.textContent = aberto ? "Voltar à pergunta" : "Ver esboço"; };
-    cartaz(false);
-    app.mini.addEventListener("click", () => cartaz(!document.documentElement.hasAttribute("data-esboco")));
-    window.onpopstate = e => { cartaz(false); ir(e.state && Number.isInteger(e.state.i) ? e.state.i : -2, true); };
+    window.onpopstate = e => { ir(e.state && Number.isInteger(e.state.i) ? e.state.i : -2, true); };
 
     const respostasIniciais = Object.keys(respostas).length;
     atual = -2;
