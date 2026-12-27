@@ -15,7 +15,7 @@ const Briefing = (() => {
     const opcoes = {};
     Object.keys(listas).forEach(k => {
       if (!Array.isArray(listas[k])) return;
-      const v = listas[k].map(x => texto(x, 80)).filter(x => x && (k !== "paleta" || Object.hasOwn(PALETAS, x))).slice(0, 12);
+      const v = listas[k].map(x => texto(x, 80)).filter(Boolean).slice(0, 12);
       if (v.length) opcoes[k] = v;
     });
     return {
@@ -49,11 +49,10 @@ const Briefing = (() => {
     if (tipo) {
       const t = POR_TIPO[tipo];
       PARTES.forEach((parte, cap) => {
+        const cabe = p => !p.arte || (p.arte[0] === "!" ? negocio.arte !== p.arte.slice(1) : negocio.arte === p.arte);
+        const proprias = (t[parte.id] || []).filter(cabe).map(p => ({ ...p, cap }));
         const gerais = GERAL[parte.id].map(p => ({ ...p, ...(t.ajustes || {})[p.id], cap }));
-        const proprias = (t[parte.id] || []).map(p => ({ ...p, cap }));
-        // No site, primeiro o que é próprio do segmento; nas outras partes, o que é próprio vem logo depois da primeira pergunta.
-        if (parte.id === "site") lista.push(...proprias, ...gerais);
-        else lista.push(gerais[0], ...proprias, ...gerais.slice(1));
+        lista.push(...proprias, ...gerais);
       });
     }
     passos = lista;
@@ -63,7 +62,7 @@ const Briefing = (() => {
     const proprias = (negocio.opcoes || {})[p.id];
     if (proprias) return proprias;
     if (p.de) return escolhidos(p.de);
-    return p.op || POR_TIPO[tipoAtual()].opcoes[p.id] || [];
+    return p.op || [];
   }
 
   /* ---------- Respostas ---------- */
@@ -86,14 +85,13 @@ const Briefing = (() => {
   }
 
   /* Pergunta que depende de outra só aparece quando há o que escolher. */
-  const visivel = p => !p.de || escolhidos(p.de).length > 1;
+  const visivel = p => !p.de || escolhidos(p.de).length > (p.max || 1);
+  const conta = p => p.f !== "info" && visivel(p);
 
   function mostrar(p) {
     const x = r(p.id);
     if (x.audio) return x.v && x.v.trim() ? `${x.v.trim()} (completa por áudio)` : "Vai responder por áudio";
     if (p.f === "texto" || p.f === "longo") return (x.v || "").trim();
-    if (p.f === "paleta") return [...(x.v || []).map(k => k === "move" ? "A Move escolhe" : PALETAS[k].nome), ...(x.outro || "").trim() ? [`minhas cores: ${x.outro.trim()}`] : []].join(", ");
-    if (p.f === "estilo") return (x.v || []).map(k => ESTILOS[k].nome).join(", ");
     return escolhidos(p.id).join(", ");
   }
 
@@ -114,7 +112,7 @@ const Briefing = (() => {
   }
 
   function pacote(enviar) {
-    const validos = passos.filter(visivel);
+    const validos = passos.filter(conta);
     const feitos = validos.filter(respondida);
     const p = passos[Math.min(Math.max(atual, 0), passos.length - 1)];
     return {
@@ -151,7 +149,7 @@ const Briefing = (() => {
   function responder(p, mudanca) {
     // Mudou o tipo do negócio: as respostas que dependiam dele deixam de valer.
     if (p.id === "tipo" && (r("tipo").v || [])[0] !== mudanca.v[0]) {
-      const variam = ["paleta", ...Object.keys(POR_TIPO.servicos.opcoes)];
+      const variam = Object.values(POR_TIPO).flatMap(t => Object.keys(t.ajustes || {}));
       const fixas = new Set(Object.values(GERAL).flat().map(q => q.id).filter(id => !variam.includes(id)));
       Object.keys(respostas).forEach(id => { if (!fixas.has(id)) delete respostas[id]; });
     }
@@ -164,16 +162,15 @@ const Briefing = (() => {
 
   function dadosDoEsboco() {
     const t = TIPOS[tipoAtual()] || TIPOS.servicos;
-    const paleta = (r("paleta").v || [])[0];
     return {
       nome: (r("nome").v || negocio.nome || "").trim(),
       arte: negocio.arte || t.arte,
       foto: negocio.foto ? base + negocio.foto : "",
-      paleta: PALETAS[paleta] ? paleta : negocio.paleta || t.paleta,
-      estilo: (r("estilo").v || [])[0] || "",
-      frases: escolhidos("percepcao").slice(0, 3),
-      acao: escolhidos("acao")[0] || "",
-      itens: escolhidos("itens")
+      paleta: negocio.paleta || t.paleta,
+      titulo: ["definicao", "experiencia"].some(id => r(id).audio || (r(id).v || "").trim()) ? "O texto que a Move vai criar com você entra aqui." : "",
+      acao: (r("whatsapp").v || "").trim() ? "Chamar no WhatsApp" : "",
+      // Sem pergunta sobre os itens, valem os que já estão na ficha.
+      itens: passos.some(p => p.id === "itens") ? escolhidos("itens") : (negocio.opcoes.itens || [])
     };
   }
 
@@ -186,7 +183,7 @@ const Briefing = (() => {
     const linhas = [`*Briefing do site: ${nome}*`];
     const vazias = [];
     let cap = -1;
-    passos.filter(visivel).forEach(p => {
+    passos.filter(conta).forEach(p => {
       if (!respondida(p)) return void vazias.push(p.r);
       if (p.cap !== cap) { cap = p.cap; linhas.push("", `*${PARTES[cap].nome.toUpperCase()}*`); }
       linhas.push(`*${p.r}:* ${mostrar(p)}`);
@@ -225,6 +222,7 @@ const Briefing = (() => {
     t.id = "campo";
     t.maxLength = p.f === "texto" ? 120 : 900;
     t.placeholder = p.ph || "";
+    if (p.tel) { t.type = "tel"; t.autocomplete = "tel"; }
     t.setAttribute("aria-labelledby", "pergunta");
     if (p.d) t.setAttribute("aria-describedby", "ajuda");
     if (p.id === "nome" && r("nome").v == null && negocio.nome) responder(p, { v: negocio.nome });
@@ -250,6 +248,21 @@ const Briefing = (() => {
     return caixa;
   }
 
+  function explicacao(p) {
+    const caixa = el("div", "explica");
+    const lista = el("dl");
+    p.pontos.forEach(([nome, nota]) => { const d = el("div"); d.append(el("dt", "", nome), el("dd", "", nota)); lista.append(d); });
+    caixa.append(lista);
+    if (p.link) {
+      const a = el("a", "atalho", p.link[0]);
+      a.href = p.link[1];
+      a.target = "_blank";
+      a.rel = "noopener";
+      caixa.append(a);
+    }
+    return caixa;
+  }
+
   function campoEscolha(p) {
     const multi = p.f === "varias";
     const ops = opcoes(p);
@@ -259,7 +272,7 @@ const Briefing = (() => {
     const entradas = [];
 
     const livre = el("input", "livre");
-    const temLivre = p.outro || p.f === "paleta";
+    const temLivre = p.outro;
 
     const limite = () => {
       const cheia = p.max && escolhidos(p.id).length >= p.max;
@@ -296,26 +309,12 @@ const Briefing = (() => {
       caixa.append(l);
     };
 
-    if (p.f === "paleta") {
-      [...(ops.length ? ops : TIPOS[tipoAtual()].paletas), "move"].forEach(k => criar(k, l => {
-        const amostra = el("span", "amostra");
-        if (k === "move") amostra.classList.add("amostra--move");
-        else PALETAS[k].cores.forEach(c => { const q = el("i"); q.style.background = c; amostra.append(q); });
-        l.append(amostra, el("span", "", k === "move" ? "A Move escolhe" : PALETAS[k].nome));
-      }));
-    } else if (p.f === "estilo") {
-      Object.entries(ESTILOS).forEach(([k, e]) => criar(k, l => {
-        const n = el("b", "", e.nome);
-        n.style.fontFamily = e.fonte;
-        n.style.fontWeight = e.peso;
-        l.append(n, el("span", "", e.nota));
-      }));
-    } else ops.forEach(o => criar(o, l => l.append(el("span", "", o))));
+    ops.forEach(o => criar(o, l => l.append(el("span", "", o))));
 
     if (temLivre) {
       livre.id = "livre";
       livre.maxLength = 160;
-      livre.placeholder = p.f === "paleta" ? "Já tenho minhas cores: quais são?" : multi && !ops.length ? "Escreva separando por vírgula" : ops.length && multi ? "Outros, separados por vírgula" : "Outra resposta";
+      livre.placeholder = p.ol ? p.ol : multi && !ops.length ? "Escreva separando por vírgula" : ops.length && multi ? "Outros, separados por vírgula" : "Outra resposta";
       livre.setAttribute("aria-label", livre.placeholder);
       livre.value = r(p.id).outro || "";
       livre.addEventListener("input", () => {
@@ -360,7 +359,7 @@ const Briefing = (() => {
   function atualizarAvancar(p) {
     const b = document.getElementById("avancar");
     if (!b) return;
-    const ok = respondida(p);
+    const ok = p.f === "info" || respondida(p);
     b.disabled = !!p.obrig && !ok;
     b.textContent = ok || p.obrig ? "Continuar" : "Pular";
     b.classList.toggle("botao--fraco", !ok && !p.obrig);
@@ -383,11 +382,11 @@ const Briefing = (() => {
       const temInicio = Object.keys(respostas).length > 0;
       tela.append(
         titulo(negocio.chamada ? `${negocio.chamada}, o seu site começa nesta conversa.` : "O seu site começa nesta conversa.", "gigante"),
-        el("p", "apoio", `Vamos criar ${negocio.projeto}. Antes do visual, queremos entender o seu negócio de verdade: quem escolhe você, por quê e que lugar você quer ocupar. É a nossa reunião, no seu tempo.`)
+        el("p", "apoio", `Vamos criar ${negocio.projeto}. São perguntas diretas, sobre o que só você sabe do seu negócio. A estratégia, os textos e o visual ficam com a gente.`)
       );
       acoes.append(botao("Começar", "", () => ir(-1)));
       if (temInicio && voltarPara != null) acoes.append(botao("Continuar de onde parei", "botao--linha", () => ir(voltarPara)));
-      tela.append(acoes, el("p", "miudo", "Reserve uns 25 minutos ou responda em partes: dá para pular, voltar e continuar depois, até em outro aparelho. Suas respostas são salvas enquanto você escreve e chegam só à Move. Este link é só seu, então não o compartilhe."));
+      tela.append(acoes, el("p", "miudo", "Reserve uns 15 minutos ou responda em partes: dá para pular, voltar e continuar depois, até em outro aparelho. Suas respostas são salvas enquanto você escreve e chegam só à Move. Este link é só seu, então não o compartilhe."));
     } else if (atual === -1) {
       fase = "combinado";
       const g = negocio.semCusto;
@@ -429,9 +428,10 @@ const Briefing = (() => {
       const p = passos[atual];
       fase = `c${p.cap}`;
       tela.append(el("p", "capitulo", `Parte ${p.cap + 1} de ${PARTES.length}: ${PARTES[p.cap].nome}`), titulo(p.t));
+      if (p.nota) tela.append(el("p", "aviso", p.nota));
       const ajuda = (!negocio.semCusto && p.dPago) || p.d;
       if (ajuda) { const a = el("p", "apoio", ajuda); a.id = "ajuda"; tela.append(a); }
-      tela.append(p.f === "texto" || p.f === "longo" ? campoLongo(p) : campoEscolha(p));
+      tela.append(p.f === "info" ? explicacao(p) : p.f === "texto" || p.f === "longo" ? campoLongo(p) : campoEscolha(p));
       const b = botao("Continuar", "", avancar);
       b.id = "avancar";
       acoes.append(b);
@@ -441,7 +441,7 @@ const Briefing = (() => {
       tela.append(titulo("Confira e mande para a gente.", "grande"), el("p", "apoio", "Toque em qualquer resposta para mudar."));
       const lista = el("div", "revisao");
       passos.forEach((p, i) => {
-        if (!visivel(p)) return;
+        if (!conta(p)) return;
         const b = el("button", respondida(p) ? "" : "falta");
         b.type = "button";
         b.append(el("span", "", p.r), el("b", "", respondida(p) ? mostrar(p) : p.obrig ? "Falta responder" : "Sem resposta"));
@@ -482,7 +482,7 @@ const Briefing = (() => {
       );
       const ul = el("ul", "lembretes");
       audios.forEach(p => ul.append(el("li", "", `O áudio sobre: ${p.t}`)));
-      ul.append(el("li", "", "O logo e as fotos que você já tiver"), el("li", "", "Prints ou links do que você acha bonito"));
+      ul.append(el("li", "", "O logo, as fotos e o que mais você já tiver pronto"));
       const a = el("a", "botao", "Abrir o WhatsApp");
       a.href = zap(`Oi, Move! Respondi o formulário do site (${(r("nome").v || negocio.nome || "").trim()}). Vou mandar os materiais por aqui.`);
       a.target = "_blank";

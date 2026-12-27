@@ -63,16 +63,10 @@ class Esboco {
     this.anterior = {};
   }
 
-  /* dados: { nome, arte, foto, paleta, estilo, frases[], acao, itens[] } */
+  /* dados: { nome, arte, foto, paleta, titulo, acao, itens[] } */
   desenhar(d) {
     const cores = PALETAS[d.paleta].cores;
     cores.forEach((c, i) => this.raiz.style.setProperty(`--c${i + 1}`, c));
-    const estilo = ESTILOS[d.estilo] || ESTILOS.moderno;
-    this.raiz.style.setProperty("--ef", estilo.fonte);
-    this.raiz.style.setProperty("--ep", estilo.peso);
-    this.raiz.style.setProperty("--er", estilo.raio);
-    this.raiz.dataset.estilo = d.estilo || "moderno";
-
     const novo = (chave, valor) => {
       const mudou = JSON.stringify(this.anterior[chave]) !== JSON.stringify(valor);
       this.anterior[chave] = valor;
@@ -95,11 +89,8 @@ class Esboco {
     }
 
     const texto = el("div", "es-texto");
-    if (d.frases.length) {
-      const h = el("p", "es-titulo" + novo("frases", d.frases));
-      d.frases.forEach(f => h.append(el("span", "", `${f}.`)));
-      texto.append(h);
-    } else texto.append(el("span", "vazio vazio--titulo"), el("span", "vazio vazio--titulo curto"));
+    if (d.titulo) texto.append(el("p", "es-titulo" + novo("titulo", d.titulo), d.titulo));
+    else texto.append(el("span", "vazio vazio--titulo"), el("span", "vazio vazio--titulo curto"));
     texto.append(d.acao ? el("span", "es-botao" + novo("acao", d.acao), d.acao) : el("span", "vazio vazio--botao"));
 
     const grade = el("div", "es-grade");
