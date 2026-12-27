@@ -54,7 +54,7 @@ const ARTES = {
   }
 };
 
-/* Imagem parada da abertura. dados: { nome, arte, foto, paleta, itens[] } */
+/* Imagem parada da abertura. dados: { nome, frase, arte, foto, paleta, itens[] } */
 function desenharEsboco(d) {
   const raiz = el("div", "esboco"), tela = el("div", "esboco__tela");
   raiz.setAttribute("aria-hidden", "true");
@@ -76,7 +76,7 @@ function desenharEsboco(d) {
   }
 
   const texto = el("div", "es-texto");
-  texto.append(el("p", "es-titulo", "O seu site começa aqui."), el("span", "es-botao", "Chamar no WhatsApp"));
+  texto.append(el("p", "es-titulo", d.frase), el("span", "es-botao", "Chamar no WhatsApp"));
 
   const grade = el("div", "es-grade");
   for (let i = 0; i < 4; i++) {

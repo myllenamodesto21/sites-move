@@ -27,6 +27,7 @@ const PALETAS = {
   clara:     { nome: "Claro e sereno",    cores: ["#F5F2EC", "#26332F", "#7F9C8D", "#DFE5DC"] },
   terrosa:   { nome: "Terroso e quente",  cores: ["#F1E3D3", "#4A2A1C", "#B8623C", "#E2C6AA"] },
   mar:       { nome: "Mar aberto",        cores: ["#0E5C6B", "#F4FBF8", "#FFC58A", "#2B8C98"] },
+  lagoa:     { nome: "Verde-água e creme", cores: ["#FBEFD9", "#17565B", "#26888A", "#9ED6D0"] },
   sol:       { nome: "Fim de tarde",      cores: ["#F2643D", "#FFF6E9", "#FFD166", "#D8452F"] },
   areia:     { nome: "Areia e linho",     cores: ["#F3E9DA", "#33405A", "#D98E63", "#E3D0B4"] },
   caramelo:  { nome: "Caramelo e creme",  cores: ["#FFF1D6", "#5A2A0C", "#D9791E", "#F6D08F"] },
