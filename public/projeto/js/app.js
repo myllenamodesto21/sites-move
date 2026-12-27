@@ -18,7 +18,14 @@ const Briefing = (() => {
       const v = listas[k].map(x => texto(x, 80)).filter(Boolean).slice(0, 12);
       if (v.length) opcoes[k] = v;
     });
+    const proprios = f.textos && typeof f.textos === "object" ? f.textos : {};
+    const textos = {};
+    Object.keys(proprios).forEach(k => {
+      const d = texto(proprios[k] && proprios[k].d, 300), ph = texto(proprios[k] && proprios[k].ph, 120);
+      textos[k] = { ...(d && { d }), ...(ph && { ph }) };
+    });
     return {
+      abertura: texto(f.abertura, 320), frase: texto(f.frase, 60), textos,
       tipo: Object.hasOwn(TIPOS, f.tipo) ? f.tipo : "", chamada: texto(f.chamada, 40), nome: texto(f.nome, 80),
       projeto: texto(f.projeto, 160) || "o seu site", semCusto: f.semCusto === true, opcoes,
       foto: /^fotos\/[\w-]+\.webp$/.test(f.foto) ? f.foto : "", arte: texto(f.arte, 20),
@@ -50,8 +57,8 @@ const Briefing = (() => {
       const t = POR_TIPO[tipo];
       PARTES.forEach((parte, cap) => {
         const cabe = p => !p.arte || (p.arte[0] === "!" ? negocio.arte !== p.arte.slice(1) : negocio.arte === p.arte);
-        const proprias = (t[parte.id] || []).filter(cabe).map(p => ({ ...p, cap }));
-        const gerais = GERAL[parte.id].map(p => ({ ...p, ...(t.ajustes || {})[p.id], cap }));
+        const proprias = (t[parte.id] || []).filter(cabe).map(p => ({ ...p, ...negocio.textos[p.id], cap }));
+        const gerais = GERAL[parte.id].map(p => ({ ...p, ...(t.ajustes || {})[p.id], ...negocio.textos[p.id], cap }));
         lista.push(...proprias, ...gerais);
       });
     }
@@ -350,6 +357,7 @@ const Briefing = (() => {
       const temInicio = Object.keys(respostas).length > 0;
       tela.append(
         titulo(negocio.chamada ? `${negocio.chamada}, o seu site começa nesta conversa.` : "O seu site começa nesta conversa.", "gigante"),
+        ...(negocio.abertura ? [el("p", "apoio", negocio.abertura)] : []),
         el("p", "apoio", `Vamos criar ${negocio.projeto}. São perguntas diretas, sobre o que só você sabe do seu negócio. A estratégia, os textos e o visual ficam com a gente.`)
       );
       acoes.append(botao("Começar", "", () => ir(-1)));
@@ -524,6 +532,7 @@ const Briefing = (() => {
     if (previa) avisarSalvo("Prévia: nada é gravado");
     q(".vitrine").prepend(desenharEsboco({
       nome: negocio.nome || "O seu negócio",
+      frase: negocio.frase || "O seu site começa aqui.",
       arte: negocio.arte || (TIPOS[negocio.tipo] || TIPOS.servicos).arte,
       foto: negocio.foto ? base + negocio.foto : "",
       paleta: negocio.paleta || (TIPOS[negocio.tipo] || TIPOS.servicos).paleta,

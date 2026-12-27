@@ -133,10 +133,10 @@
   /* ---------- formulários ---------- */
   const linkFormulario = f => `${SITE}/projeto/#${f.token}`;
   function conviteFormulario(f) {
-    const { chamada, projeto, semCusto } = f.ficha;
+    const { chamada, projeto, semCusto, convite } = f.ficha;
     return `Oi${chamada ? `, ${chamada}` : ""}! ${semCusto
       ? `Escolhi o seu negócio para abrir o portfólio de sites da Move. Vamos criar ${projeto || "o seu site"}, com estratégia, textos e visual feitos para você. Projetos como este vão custar a partir de ${VALOR}, e o seu será sem custo. Em retorno, quero o seu feedback sincero.`
-      : `Vamos criar ${projeto || "o seu site"}.`}\n\n` +
+      : `Vamos criar ${projeto || "o seu site"}.`}\n\n${convite ? `${convite}\n\n` : ""}` +
       "Em vez de marcar reunião, preparei uma conversa para você responder no seu tempo. São perguntas diretas, sobre o que só você sabe do negócio. A estratégia, os textos e o visual ficam com a gente. Dá para fazer em partes, e as respostas ficam salvas.\n\n" +
       `Este link é só seu:\n${linkFormulario(f)}`;
   }
